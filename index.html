@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hokkaido Winter Trip 2027 — Interactive Planner (Group 7+ & +2-Day Explorer)</title>
+
+  <!-- Google Fonts: Noto Sans Thai & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN (v3) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', '"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"Noto Sans Thai"', 'sans-serif'],
+          },
+          colors: {
+            snow: '#F8FAFC',
+            ice: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              200: '#BAE6FD',
+              300: '#7DD3FC',
+              500: '#0EA5E9',
+              600: '#0284C7',
+              800: '#075985',
+              900: '#0C4A6E',
+            },
+            navy: {
+              800: '#1E293B',
+              900: '#0F172A',
+              950: '#020617',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #F4F8FB;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(186, 230, 253, 0.35) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(224, 242, 254, 0.45) 0px, transparent 45%);
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .glass-header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+
+    input[type="range"] {
+      accent-color: #0284C7;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-ice-200 selection:text-navy-900">
+
+  <!-- ==================== TOP STICKY SUMMARY HEADER ==================== -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-900 to-ice-800 text-white flex items-center justify-center shadow-md shrink-0">
+              <i data-lucide="snowflake" class="w-5 h-5 text-ice-200"></i>
+            </div>
+            <div>
+              <h1 class="font-display font-bold text-lg sm:text-xl text-navy-900 leading-tight tracking-tight">
+                Hokkaido Winter Trip 2027
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-500 font-medium">
+                4–7 มี.ค. 2027 (4 วัน 3 คืน) + แผนเที่ยวต่อ 2 วัน • รองรับกลุ่ม 7 คน+ & Airbnb
+              </p>
+            </div>
+          </div>
+
+          <!-- Mobile Export Button -->
+          <button
+            onclick="exportPlanToClipboard()"
+            class="md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold shadow-sm transition active:scale-95"
+            title="คัดลอกสรุปแผนการเดินทาง"
+          >
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            <span>แชร์แผน</span>
+          </button>
+        </div>
+
+        <!-- Live Summary Pill + Desktop Export -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex flex-wrap items-center gap-2 bg-slate-100/90 border border-slate-200/80 rounded-2xl px-3 py-1.5 text-xs sm:text-sm">
+            <!-- Days Badge -->
+            <span id="summary-days-badge" class="inline-flex items-center gap-1 font-bold text-navy-900 bg-white px-2.5 py-1 rounded-xl shadow-sm border border-slate-200/60">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-ice-600"></i>
+              <span>4 วัน 3 คืน</span>
+            </span>
+
+            <!-- Group Size Badge -->
+            <span id="summary-group-badge" class="inline-flex items-center gap-1 font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200/80">
+              <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>7 คน</span>
+            </span>
+
+            <!-- Active Extension Badge -->
+            <span id="summary-ext-badge" class="inline-flex items-center gap-1 font-medium text-slate-600 px-2 py-1 rounded-xl">
+              ยังไม่เลือกเมืองต่อทริป
+            </span>
+
+            <!-- Divider -->
+            <span class="hidden sm:inline-block w-px h-4 bg-slate-300"></span>
+
+            <!-- Live Total Budget -->
+            <div class="inline-flex items-center gap-1.5 font-semibold text-navy-900 px-1.5">
+              <span id="summary-budget-jpy" class="text-ice-800 font-display font-bold">¥76,500</span>
+              <span id="summary-budget-thb" class="text-xs text-slate-500 font-normal">/คน (~฿17,595)</span>
+            </div>
+          </div>
+
+          <!-- Desktop Export Button -->
+          <button
+            onclick="exportPlanToClipboard()"
+            class="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition active:scale-95"
+          >
+            <i data-lucide="copy" class="w-4 h-4 text-ice-300"></i>
+            <span>Export / แชร์แผน</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== 4 MAIN NAVIGATION TABS ==================== -->
+      <nav class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Main Tabs">
+        <button data-tab="itinerary" onclick="switchTab('itinerary')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          <span>แผนหลัก (4–7 มี.ค.)</span>
+        </button>
+        <button data-tab="compare" onclick="switchTab('compare')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="scale" class="w-4 h-4"></i>
+          <span>วิเคราะห์ ก่อน vs หลังทริป</span>
+        </button>
+        <button data-tab="scenarios" onclick="switchTab('scenarios')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="train-front" class="w-4 h-4"></i>
+          <span>เลือก 10 เมืองต่อทริป (+2 วัน)</span>
+        </button>
+        <button data-tab="budget" onclick="switchTab('budget')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
+          <span>งบประมาณ, Airbnb 7 คน+ & คู่มือ</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: ITINERARY ==================== -->
+    <section id="tab-itinerary" class="tab-panel animate-fade-up space-y-6">
+      <!-- Trip Rules Banner -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="compass" class="w-5 h-5 text-ice-600"></i>
+            <h2 class="font-bold text-navy-900 text-base sm:text-lg">คอนเซปต์ทริปหลัก (Base Plan)</h2>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span id="itinerary-progress-text" class="font-semibold text-ice-700 bg-ice-50 px-2.5 py-1 rounded-lg border border-ice-200/70">
+              ทำสำเร็จ 0/0 รายการ
+            </span>
+            <button onclick="resetTimelineChecks()" class="text-slate-400 hover:text-slate-700 underline transition">
+              รีเซ็ตเช็กลิสต์
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700">
+            <i data-lucide="train" class="w-3.5 h-3.5 text-ice-600"></i> ไม่เช่ารถขับเอง (JR + Subway + ทัวร์บัส / เหมารถตู้หลังวันที่ 7)
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700">
+            <i data-lucide="hotel" class="w-3.5 h-3.5 text-ice-600"></i> 4–7 มี.ค.: Toyoko Inn Sapporo Station North Exit
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-medium text-emerald-900">
+            <i data-lucide="home" class="w-3.5 h-3.5 text-emerald-600"></i> หลังวันที่ 7: รองรับกลุ่ม 7 คน+ & บ้านพัก Airbnb
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700">
+            <i data-lucide="ban" class="w-3.5 h-3.5 text-rose-500"></i> ไม่เล่นสกี • เน้นถ่ายรูป วิวธรรมชาติ & อาหารอร่อย
+          </span>
+        </div>
+      </div>
+
+      <!-- Active Extension Notice inside Itinerary -->
+      <div id="itinerary-ext-banner" class="hidden rounded-2xl bg-gradient-to-r from-navy-900 to-ice-900 text-white p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5 text-ice-200"></i>
+          </div>
+          <div>
+            <p class="text-xs text-ice-200 font-semibold uppercase tracking-wider">ผสานแผนเที่ยวต่อ (+2 วัน) แล้ว</p>
+            <h3 id="itinerary-ext-title" class="font-bold text-base sm:text-lg"></h3>
+            <p id="itinerary-ext-airbnb" class="text-xs text-ice-100/90 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="toggle-both-timing-btn" onclick="toggleBothTiming()" class="hidden px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 text-xs font-semibold transition">
+            สลับเป็นก่อน/หลังทริป
+          </button>
+          <button onclick="switchTab('scenarios')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">
+            เปลี่ยนเมือง
+          </button>
+          <button onclick="clearSelectedScenario()" class="px-3 py-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-xs font-semibold transition">
+            ยกเลิกส่วนต่อขยาย
+          </button>
+        </div>
+      </div>
+
+      <!-- Day Selector Pills -->
+      <div id="day-pills-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Timeline Cards Container -->
+      <div id="timeline-container" class="space-y-6">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: COMPARE BEFORE VS AFTER ==================== -->
+    <section id="tab-compare" class="tab-panel hidden animate-fade-up space-y-6">
+      <!-- Intro Verdict Banner -->
+      <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-ice-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ice-500/20 border border-ice-400/30 text-ice-200 text-xs font-semibold">
+              <i data-lucide="award" class="w-3.5 h-3.5"></i> บทสรุปชี้ขาดสำหรับกลุ่ม 7 คน+ (Verdict)
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold leading-snug">
+              แนะนำให้ต่อ <span class="text-ice-300">"หลังทริป (7–9 มี.ค.)"</span> เป็นตัวเลือกหลัก
+            </h2>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              จังหวะแยกตัวในวันอาทิตย์ที่ 7 มี.ค. ลื่นไหลที่สุด และสำหรับ <strong>กลุ่ม 7 คน+ ที่อยากพัก Airbnb</strong> การย้ายเข้าบ้านพักหลังใหญ่ในซัปโปโร/โอตารุ/อาซาฮิคาวะ หรือฮาโกดาเตะคืนวันอาทิตย์ 7 มี.ค. จะช่วยคุมเวลาได้สบาย ไม่ต้องรีบชนเวลาปิดอาหารเย็นเรียวกัง และยังเหมารถตู้พร้อมคนขับหาร 7 คนได้คุ้มมาก ยกเว้นหากตั้งใจไป <strong>เทศกาลน้ำตกน้ำแข็งโซอุนเคียว (ปิด 7 มี.ค.)</strong> จึงค่อยเลือกต่อ <strong>"ก่อนทริป (2–4 มี.ค.)"</strong>
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 shrink-0">
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-4 text-center">
+              <div class="text-xs text-ice-200 font-medium mb-1">ต่อก่อนทริป</div>
+              <div class="font-display font-bold text-lg">2–4 มี.ค.</div>
+              <div class="text-xs text-slate-300 mt-1">เด่นเรื่องเทศกาล & หิมะ</div>
+            </div>
+            <div class="bg-ice-500/25 border border-ice-300/40 rounded-2xl p-4 text-center">
+              <div class="text-xs text-ice-200 font-medium mb-1">ต่อหลังทริป ★</div>
+              <div class="font-display font-bold text-lg">7–9 มี.ค.</div>
+              <div class="text-xs text-ice-100 mt-1">เด่นเรื่อง Airbnb 7 คน+ & โลจิสติกส์</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2027 Winter Festival Cutoffs Alert Box -->
+      <div class="bg-amber-50 border border-amber-200/90 rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-amber-950 text-base">เส้นตายเทศกาลฤดูหนาวฮอกไกโด 2027 & ข้อควรระวังคืน อา. 7 มี.ค.</h3>
+            <p class="text-xs text-amber-800">ต้นเดือนมีนาคมคือโค้งสุดท้ายของหน้าหนาว เช็กวันปิดเทศกาลและเวลาเชื่อมต่อรถไฟ/อาหารเย็นเรียวกังก่อนตัดสินใจ</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white/90 rounded-xl p-3.5 border border-amber-200/60">
+            <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 mb-1.5">จบไปแล้ว</span>
+            <h4 class="font-bold text-sm text-navy-900">Lake Shikotsu Ice Festival</h4>
+            <p class="text-xs text-slate-600 mt-1">จัดถึง <strong>23 ก.พ. 2027</strong> เท่านั้น (เดือน มี.ค. เหลือความสงบและออนเซ็น)</p>
+          </div>
+          <div class="bg-white/90 rounded-xl p-3.5 border border-amber-200/60">
+            <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 mb-1.5">ต้องไปก่อนทริป</span>
+            <h4 class="font-bold text-sm text-navy-900">Sounkyo Ice Waterfall</h4>
+            <p class="text-xs text-slate-600 mt-1">วันสุดท้าย <strong>อา. 7 มี.ค. 2027</strong> ถ้าอยากดูต้องไปช่วง 2–4 มี.ค.</p>
+          </div>
+          <div class="bg-white/90 rounded-xl p-3.5 border border-amber-200/60">
+            <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 mb-1.5">โค้งสุดท้าย</span>
+            <h4 class="font-bold text-sm text-navy-900">Tomamu Ice Village</h4>
+            <p class="text-xs text-slate-600 mt-1">เปิดถึงประมาณ <strong>10 มี.ค. 2027</strong> (หากไปหลังทริป ดูพลุ 19:30 น. คืนวันจันทร์ที่ 8 มี.ค.)</p>
+          </div>
+          <div class="bg-white/90 rounded-xl p-3.5 border border-amber-200/60">
+            <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 mb-1.5">รอบเดียว/วัน</span>
+            <h4 class="font-bold text-sm text-navy-900">Asahiyama Penguin Parade</h4>
+            <p class="text-xs text-slate-600 mt-1">เดือน มี.ค. ลดเหลือ <strong>วันละ 1 รอบ 11:00 น.</strong> จนกว่าหิมะจะละลาย</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Dimension Comparison Cards -->
+      <div class="space-y-4">
+        <h3 class="font-bold text-lg text-navy-900 flex items-center gap-2">
+          <i data-lucide="layers" class="w-5 h-5 text-ice-600"></i>
+          เปรียบเทียบเชิงลึก 5 มิติ: ก่อนทริป vs หลังทริป
+        </h3>
+        <div id="comparison-cards-container" class="grid grid-cols-1 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 10 EXTENSION SCENARIOS ==================== -->
+    <section id="tab-scenarios" class="tab-panel hidden animate-fade-up space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-navy-900">เลือกเมืองต่อทริป (+2 วัน) จาก 10 เหตุการณ์</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            อัปเดตสำหรับ <strong>กลุ่ม 7 คน+ (JR + ตัวเลือกเหมารถตู้พร้อมคนขับ & Airbnb)</strong> กด <strong>"เลือกแผนนี้"</strong> เพื่อผสานเข้าไทม์ไลน์และคำนวณงบหารกลุ่มทันที
+          </p>
+        </div>
+        <button id="clear-scenario-btn" onclick="clearSelectedScenario()" class="hidden self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+          <i data-lucide="x-circle" class="w-4 h-4"></i>
+          <span>กลับไปใช้แผน 4 วันเดิม</span>
+        </button>
+      </div>
+
+      <!-- 7+ Group Quick Recommendation Banner -->
+      <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs sm:text-sm text-emerald-950">
+            <p class="font-bold">Top 4 แผนหลังวันที่ 7 มี.ค. ที่ลงตัวสุดสำหรับกลุ่ม 7 คน+ & Airbnb:</p>
+            <p class="text-emerald-800 mt-0.5 leading-relaxed">
+              <strong>#1 โนโบริเบ็ตสึ (นอน Airbnb ซัปโปโร + เหมารถตู้ 1 วัน หรือพักเรียวกัง)</strong> •
+              <strong>#2 โอตารุ & โยอิจิ (Airbnb บ้านเป็นหลังที่โอตารุ)</strong> •
+              <strong>#3 อาซาฮิคาวะ (Airbnb ใกล้สถานี + เหมารถตู้ไปสวนสัตว์)</strong> •
+              <strong>#6 ฮาโกดาเตะ (Airbnb ย่าน Motomachi + บินกลับตรง HKD)</strong>
+            </p>
+          </div>
+        </div>
+        <button onclick="setScenarioFilter('group7')" class="self-start sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm">
+          กรองเฉพาะเหมาะกับ 7 คน+ & Airbnb
+        </button>
+      </div>
+
+      <!-- Filter Pills -->
+      <div id="scenario-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- 10 Scenarios Grid -->
+      <div id="scenarios-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: BUDGET, AIRBNB 7+ & PLAYBOOK ==================== -->
+    <section id="tab-budget" class="tab-panel hidden animate-fade-up space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Interactive Budget Calculator (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="font-bold text-lg text-navy-900 flex items-center gap-2">
+                <i data-lucide="calculator" class="w-5 h-5 text-ice-600"></i>
+                คำนวณงบประมาณ (ต่อคน & รวมทั้งกลุ่ม)
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">รวมงบแผนหลัก 4 วัน + งบส่วนเพิ่มจากเมืองที่คุณเลือก</p>
+            </div>
+            <!-- Group Size + Exchange Rate Inputs -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5">
+                <label for="group-size-input" class="text-xs font-semibold text-emerald-800 whitespace-nowrap">จำนวนคน:</label>
+                <input
+                  id="group-size-input"
+                  type="number"
+                  step="1"
+                  min="1"
+                  max="20"
+                  value="7"
+                  oninput="updateGroupSize(this.value)"
+                  class="w-12 text-center font-display font-bold text-sm text-emerald-950 bg-white border border-emerald-200 rounded-lg px-1.5 py-0.5 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+                <span class="text-xs text-emerald-700">คน</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                <label for="exchange-rate-input" class="text-xs font-semibold text-slate-600 whitespace-nowrap">เรท:</label>
+                <input
+                  id="exchange-rate-input"
+                  type="number"
+                  step="0.005"
+                  min="0.10"
+                  max="0.50"
+                  value="0.23"
+                  oninput="updateExchangeRate(this.value)"
+                  class="w-16 text-right font-display font-bold text-sm text-navy-900 bg-white border border-slate-200 rounded-lg px-1.5 py-0.5 focus:outline-none focus:ring-2 focus:ring-ice-500"
+                />
+                <span class="text-xs text-slate-500">฿/¥</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Expense Rows with Progress Bars -->
+          <div id="budget-breakdown-list" class="space-y-3.5">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Extension Slider Box (Visible when scenario selected) -->
+          <div id="budget-ext-slider-box" class="hidden rounded-2xl bg-ice-50/80 border border-ice-200 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="budget-ext-name" class="text-sm font-bold text-navy-900"></span>
+              <span id="budget-ext-value" class="font-display font-bold text-ice-800 text-base"></span>
+            </div>
+            <input
+              id="budget-ext-slider"
+              type="range"
+              step="1000"
+              oninput="updateExtBudgetSlider(this.value)"
+              class="w-full cursor-pointer"
+            />
+            <div class="flex justify-between text-[11px] text-slate-500 font-medium">
+              <span id="budget-ext-min"></span>
+              <span>เลื่อนปรับงบ (Airbnb ประหยัด ↔ เรียวกัง/เหมารถตู้)</span>
+              <span id="budget-ext-max"></span>
+            </div>
+          </div>
+
+          <!-- Chartered Van Calculator Mini Box -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-xs font-bold text-navy-900 flex items-center gap-1.5">
+                <i data-lucide="car-front" class="w-4 h-4 text-ice-600"></i>
+                ตัวช่วยคำนวณ: เหมารถตู้พร้อมคนขับ (HiAce 9–10 ที่นั่ง)
+              </div>
+              <p class="text-xs text-slate-500">ค่าเหมาวันละ ~¥60,000 (10 ชม.) รวมน้ำมัน/ทางด่วนโดยประมาณ</p>
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <div id="van-split-jpy" class="font-display font-bold text-base text-ice-800">~¥8,571 / คน / วัน</div>
+              <div id="van-split-thb" class="text-xs text-slate-500">ประมาณ ฿1,971 / คน (หาร 7 คน)</div>
+            </div>
+          </div>
+
+          <!-- Grand Total Box -->
+          <div class="rounded-2xl bg-navy-900 text-white p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-xs text-ice-200 font-medium">งบประมาณรวมโดยประมาณ (ต่อคน)</p>
+                <p id="budget-total-days-label" class="text-xs text-slate-400 mt-0.5">แผนหลัก 4 วัน 3 คืน</p>
+              </div>
+              <div class="text-left sm:text-right">
+                <div id="budget-grand-jpy" class="font-display font-extrabold text-2xl sm:text-3xl text-white">¥76,500</div>
+                <div id="budget-grand-thb" class="text-sm font-semibold text-ice-300">ประมาณ ฿17,595 / คน</div>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+              <span id="budget-group-label" class="text-slate-300">งบประมาณรวมทั้งกลุ่ม (7 คน):</span>
+              <span id="budget-group-total" class="font-display font-bold text-emerald-300 text-sm">¥535,500 (~฿123,165)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Smart JR Pass Advisor & Checklist (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- Smart JR Pass Advisor -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-ice-100 text-ice-700 flex items-center justify-center">
+                  <i data-lucide="ticket" class="w-4 h-4"></i>
+                </div>
+                <h3 class="font-bold text-navy-900 text-base">Smart JR Pass & Van Advisor</h3>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Temporary Visitor ✓</span>
+            </div>
+            <div id="jr-advisor-content" class="text-sm text-slate-700 space-y-2">
+              <!-- Rendered dynamically by JS -->
+            </div>
+          </div>
+
+          <!-- Pre-Trip Interactive Checklist -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <i data-lucide="check-square" class="w-4 h-4"></i>
+                </div>
+                <h3 class="font-bold text-navy-900 text-base">Pre-Trip Checklist (กลุ่ม 7 คน+)</h3>
+              </div>
+              <span id="pretrip-progress" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg">0/8</span>
+            </div>
+            <div id="pretrip-checklist-container" class="space-y-2">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== AIRBNB GUIDE FOR 7+ GROUP ==================== -->
+      <div class="bg-white rounded-2xl border border-emerald-200/90 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="home" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-lg text-navy-900">คู่มือเลือกพัก Airbnb สำหรับกลุ่ม 7 คน+ หลังวันที่ 7 มี.ค. (7–9 มี.ค.)</h3>
+              <p class="text-xs text-slate-500">กลุ่มใหญ่ 7 คน+ พักบ้านทั้งหลังจะคุ้มและสนุกกว่าโรงแรมมาก (เฉลี่ย ¥4,500–7,500/คน/คืน) แต่ต้องเช็กจุดสำคัญเหล่านี้</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-4 space-y-1.5">
+            <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-200 text-emerald-900">ย่านแนะนำ #1 (ง่ายสุด)</span>
+            <h4 class="font-bold text-navy-900 text-sm">Sapporo (Nakajima Park / Susukino / Odori)</h4>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              มีคอนโด/ทาวน์โฮมใหญ่สำหรับ 7–10 คนเยอะที่สุด เดินไป Subway ง่าย คืน อา. 7 เช็คอินสบาย แล้ววันจันทร์ <strong>เหมารถตู้ไปเที่ยว Noboribetsu / Toya หรือ Asahiyama</strong> แบบไป-กลับไม่ต้องขนกระเป๋า!
+            </p>
+          </div>
+          <div class="rounded-xl bg-ice-50/70 border border-ice-200/80 p-4 space-y-1.5">
+            <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-ice-200 text-ice-900">ย่านแนะนำ #2 (ชิลล์สุด)</span>
+            <h4 class="font-bold text-navy-900 text-sm">Otaru (Minami-Otaru / ใกล้คลอง)</h4>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              มีบ้านไม้ญี่ปุ่นรีโนเวต (Machiya) รองรับ 7–10 คนหลายหลัง แยกจากเพื่อนที่โอตารุวันอาทิตย์แล้วเข้าบ้านพักได้เลย ทำอาหารทะเลจากตลาด Sankaku กินกันเองได้ด้วย!
+            </p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-1.5">
+            <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-800">ย่านแนะนำ #3 (สายใต้/เหนือ)</span>
+            <h4 class="font-bold text-navy-900 text-sm">Asahikawa / Hakodate</h4>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              <strong>Asahikawa</strong>: บ้านพักใกล้สถานี JR หาง่าย ราคาดีมาก • <strong>Hakodate</strong>: ย่าน Motomachi / ใกล้สถานี JR มีบ้านพักสไตล์ยุโรปสำหรับ 7–8 คน เหมาะมากถ้าบินกลับตรง HKD
+            </p>
+          </div>
+          <div class="rounded-xl bg-amber-50/80 border border-amber-200/80 p-4 space-y-1.5">
+            <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200 text-amber-900">4 เช็กลิสต์ก่อนกดจอง Airbnb</span>
+            <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
+              <li><strong>ห้องน้ำอย่างน้อย 2 ห้อง</strong> (7 คน+ ห้องน้ำเดียวจะรอคิวนานมากตอนเช้า)</li>
+              <li><strong>ห่างสถานีไม่เกิน 500 ม.</strong> (ลากกระเป๋าบนหิมะ/น้ำแข็งไกลๆ เหนื่อยมาก)</li>
+              <li><strong>มีที่จอดรถหน้าบ้าน</strong> (ถ้าจะเหมารถตู้มารับ-ส่งที่หน้าบ้าน)</li>
+              <li><strong>เช็กเวลา Drop กระเป๋า</strong> (Airbnb มักเช็คอิน 15:00 น. และไม่มีเคาน์เตอร์ฝากกระเป๋า)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Luggage Management Playbook -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="luggage" class="w-5 h-5 text-ice-600"></i>
+          <h3 class="font-bold text-lg text-navy-900">กลยุทธ์จัดการกระเป๋า 7+ ใบใน "วันแยกกลุ่ม" (อาทิตย์ที่ 7 มี.ค.)</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-2">
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-ice-700 bg-ice-100 px-2.5 py-0.5 rounded-lg">วิธีที่ 1: สบายที่สุด (กลุ่ม 7 คน+)</span>
+            <h4 class="font-bold text-navy-900 text-sm">เหมารถตู้ 10 ที่นั่งมารับกระเป๋าที่ Toyoko Inn</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              หากเหมารถตู้ (หรือให้รถตู้ 2 คัน/รถบัสเล็ก 14 ที่นั่งถ้ากระเป๋าใหญ่เกิน 7 ใบ) มารับตอนเช้าวันอาทิตย์ 7 มี.ค. ที่ Toyoko Inn พาเที่ยวโอตารุแล้วไปส่งเข้า Airbnb หรือเมืองถัดไปเลย ไม่ต้องแบกกระเป๋าขึ้น JR แม้แต่ใบเดียว!
+            </p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-2">
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-lg">วิธีที่ 2: สายประหยัด + Airbnb ซัปโปโร</span>
+            <h4 class="font-bold text-navy-900 text-sm">ฝาก Toyoko Inn ฟรี -> 16:00 น. แยกขึ้นแท็กซี่ 2 คันเข้า Airbnb</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ฝากกระเป๋าที่ Toyoko Inn เหมือนเพื่อน เที่ยวโอตารุตัวปลิว 16:00 น. กลับมารับกระเป๋า ส่งเพื่อนขึ้น JR ไปสนามบิน ส่วนกลุ่ม 7 คน+ เรียกแท็กซี่ 2 คัน (หรือรถตู้แท็กซี่) เข้า Airbnb ในซัปโปโร ใช้เวลาแค่ 10 นาที
+            </p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-2">
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-lg">วิธีที่ 3: ย้ายเมืองด้วย JR (7+ ใบ)</span>
+            <h4 class="font-bold text-navy-900 text-sm">ส่งกระเป๋าแมวดำ (Takkyubin) ล่วงหน้า 1 คืน</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              คืนเสาร์ที่ 6 มี.ค. ส่งกระเป๋าใบใหญ่จาก Toyoko Inn ไปโรงแรมเมืองถัดไปหรือส่งตรงไปสนามบิน New Chitose (หมายเหตุ: Airbnb ทั่วไปรับพัสดุแทนไม่ได้ ให้ส่งไปร้าน Yamato / Lawson ใกล้ Airbnb หรือส่งไปสนามบินแทน)
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-200/80 bg-white/70 py-5 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Hokkaido Winter Trip 2027 Interactive Planner • อัปเกรดสำหรับกลุ่ม 7 คน+ & Airbnb • Static Web App บน GitHub Pages</p>
+      <p>ข้อมูลเช็กลิสต์ จำนวนคน และเมืองที่เลือกถูกบันทึกอัตโนมัติในเบราว์เซอร์ (LocalStorage)</p>
+    </div>
+  </footer>
+
+  <!-- ==================== SCENARIO DETAIL MODAL ==================== -->
+  <div id="scenario-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/60 backdrop-blur-sm" onclick="closeModalOnBackdrop(event)">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-fade-up" onclick="event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-gradient-to-r from-navy-900 to-ice-900 text-white flex items-start justify-between gap-4">
+        <div>
+          <div id="modal-badges" class="flex flex-wrap items-center gap-1.5 mb-1.5"></div>
+          <h3 id="modal-title" class="font-bold text-lg sm:text-xl leading-snug"></h3>
+          <p id="modal-subtitle" class="text-xs sm:text-sm text-ice-200 mt-0.5"></p>
+        </div>
+        <button onclick="closeScenarioModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition shrink-0" aria-label="ปิดหน้าต่าง">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-5 text-sm text-slate-700">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+        <button onclick="closeScenarioModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold transition">
+          ปิดหน้าต่าง
+        </button>
+        <button id="modal-select-btn" class="px-5 py-2 rounded-xl bg-ice-600 hover:bg-ice-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+          <span>เลือกแผนนี้ (+2 วัน)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-navy-900 text-white text-sm font-medium shadow-xl border border-white/10">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-message">คัดลอกสำเร็จ</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. STATIC DATA DEFINITIONS
+    // =========================================================================
+
+    const BASE_ITINERARY = [
+      {
+        id: 'day1',
+        dayLabel: 'Day 1',
+        date: 'พฤ. 4 มี.ค. 2027',
+        title: 'Arrival in Hokkaido — เดินทางถึงซัปโปโร',
+        type: 'base',
+        events: [
+          { id: 'd1-1', time: '17:00', text: 'ออกจากที่ทำงาน / เตรียมตัวเดินทาง', icon: 'briefcase' },
+          { id: 'd1-2', time: '18:30', text: 'ถึงสนามบิน Haneda (HND)', icon: 'plane-takeoff' },
+          { id: 'd1-3', time: '20:00', text: 'บินไป New Chitose (ใช้เวลา 1 ชม. 35 นาที)', icon: 'plane' },
+          { id: 'd1-4', time: '21:35', text: 'ถึงสนามบิน New Chitose (CTS)', icon: 'map-pin' },
+          { id: 'd1-5', time: '22:15', text: 'นั่ง JR Rapid Airport เข้าซัปโปโร (37 นาที)', icon: 'train-front' },
+          { id: 'd1-6', time: '23:15', text: 'เช็คอิน Toyoko Inn Sapporo Station North Exit', icon: 'hotel' },
+          { id: 'd1-7', time: '23:30', text: 'หาอะไรกินและพักผ่อน', icon: 'utensils' }
+        ]
+      },
+      {
+        id: 'day2',
+        dayLabel: 'Day 2',
+        date: 'ศ. 5 มี.ค. 2027',
+        title: 'Sapporo City Tour — เที่ยวเมืองซัปโปโรเต็มวัน',
+        type: 'base',
+        events: [
+          { id: 'd2-1', time: '08:00', text: 'อาหารเช้าที่โรงแรม', icon: 'coffee' },
+          { id: 'd2-2', time: '09:00', text: 'Nijo Market (ตลาดปลาและอาหารทะเลสด)', icon: 'fish' },
+          { id: 'd2-3', time: '10:30', text: 'Odori Park & Sapporo TV Tower', icon: 'camera' },
+          { id: 'd2-4', time: '11:30', text: 'Sapporo Clock Tower (หอนาฬิกาซัปโปโร)', icon: 'clock' },
+          { id: 'd2-5', time: '12:00', text: 'มื้อกลางวัน: Soup Curry ซุปแกงกะหรี่ฮอกไกโด', icon: 'utensils' },
+          { id: 'd2-6', time: '13:30', text: 'Shiroi Koibito Park (โรงงานช็อกโกแลต)', icon: 'sparkles' },
+          { id: 'd2-7', time: '16:00', text: 'เดินทางไป Mt. Moiwa', icon: 'mountain' },
+          { id: 'd2-8', time: '17:00', text: 'ขึ้นกระเช้าชมวิวพระอาทิตย์ตก & วิวกลางคืนเมืองซัปโปโร', icon: 'sunset' },
+          { id: 'd2-9', time: '19:00', text: 'มื้อเย็น: Jingisukan เนื้อแกะย่างเจงกิสข่าน', icon: 'flame' },
+          { id: 'd2-10', time: '20:30', text: 'ช้อปปิ้งถนนคนเดิน Tanukikoji', icon: 'shopping-bag' },
+          { id: 'd2-11', time: '21:30', text: 'เดินเล่นย่านบันเทิง Susukino', icon: 'wine' },
+          { id: 'd2-12', time: '23:00', text: 'กลับโรงแรมและพักผ่อน', icon: 'bed' }
+        ]
+      },
+      {
+        id: 'day3',
+        dayLabel: 'Day 3',
+        date: 'ส. 6 มี.ค. 2027',
+        title: 'Biei & Furano Winter Tour — ทัวร์ธรรมชาติบิเอะ & ฟุราโนะ',
+        type: 'base',
+        events: [
+          { id: 'd3-1', time: '09:00', text: 'อาหารเช้าที่โรงแรม', icon: 'coffee' },
+          { id: 'd3-2', time: '11:00', text: 'กินอาหารกลางวันก่อนขึ้นรถทัวร์', icon: 'utensils' },
+          { id: 'd3-3', time: '11:50', text: 'รวมตัวจุดขึ้นรถทัวร์ที่ Sapporo TV Tower', icon: 'users' },
+          { id: 'd3-4', time: '12:00', text: 'ออกเดินทางด้วยรถบัสทัวร์', icon: 'bus' },
+          { id: 'd3-5', time: '15:00', text: 'Biei Farms Chiyoda / Shikisai-no-Oka', icon: 'snowflake' },
+          { id: 'd3-6', time: '16:15', text: 'Christmas Tree (ต้นไม้กลางทุ่งหิมะ)', icon: 'trees' },
+          { id: 'd3-7', time: '17:15', text: 'Shirahige Waterfall (น้ำตกหนวดขาว)', icon: 'waves' },
+          { id: 'd3-8', time: '17:50', text: 'Blue Pond (ชมเปิดไฟประดับเวลา 18:00 น.)', icon: 'sparkles' },
+          { id: 'd3-9', time: '19:10', text: 'Ningle Terrace (หมู่บ้านกระท่อมไม้กลางป่าหิมะ)', icon: 'home' },
+          { id: 'd3-10', time: '22:30', text: 'กลับถึงซัปโปโร', icon: 'bus' },
+          { id: 'd3-11', time: '23:00', text: 'กลับโรงแรมและพักผ่อน', icon: 'bed' }
+        ]
+      },
+      {
+        id: 'day4',
+        dayLabel: 'Day 4',
+        date: 'อา. 7 มี.ค. 2027',
+        title: 'Otaru & Return — เที่ยวโอตารุ (วันแยกกลุ่มสำหรับคนต่อทริป)',
+        type: 'base',
+        events: [
+          { id: 'd4-1', time: '07:30', text: 'อาหารเช้าที่โรงแรม', icon: 'coffee' },
+          { id: 'd4-2', time: '08:00', text: 'เช็คเอาต์และฝากกระเป๋าที่โรงแรม', icon: 'luggage' },
+          { id: 'd4-3', time: '08:30', text: 'นั่ง JR ไป Otaru', icon: 'train-front' },
+          { id: 'd4-4', time: '09:15', text: 'ถึงสถานี Otaru', icon: 'map-pin' },
+          { id: 'd4-5', time: '09:30', text: 'Sankaku Market (ตลาดอาหารทะเล)', icon: 'fish' },
+          { id: 'd4-6', time: '10:30', text: 'Otaru Canal (คลองโอตารุ)', icon: 'camera' },
+          { id: 'd4-7', time: '11:30', text: 'Sakaimachi Street (ถนนเมืองเก่า)', icon: 'store' },
+          { id: 'd4-8', time: '12:00', text: 'กินซูชิและอาหารทะเลสด', icon: 'utensils' },
+          { id: 'd4-9', time: '13:00', text: 'Otaru Music Box Museum (พิพิธภัณฑ์กล่องดนตรี)', icon: 'music' },
+          { id: 'd4-10', time: '14:00', text: 'LeTAO (กินชีสเค้กชื่อดัง)', icon: 'cake' },
+          { id: 'd4-11', time: '15:00', text: 'นั่ง JR กลับซัปโปโร (หรือแยกตัวพักค้างคืนที่นี่)', icon: 'train-front', isSplitPoint: true },
+          { id: 'd4-12', time: '16:00', text: 'รับกระเป๋าที่โรงแรม Toyoko Inn', icon: 'luggage', isFriendOnly: true },
+          { id: 'd4-13', time: '16:30', text: 'นั่ง JR ไปสนามบิน New Chitose', icon: 'train-front', isFriendOnly: true },
+          { id: 'd4-14', time: '17:30', text: 'ถึงสนามบิน ซื้อของฝากและกินข้าว', icon: 'shopping-bag', isFriendOnly: true },
+          { id: 'd4-15', time: '20:00', text: 'บินกลับ Haneda (ถึง 21:40 น.)', icon: 'plane-takeoff', isFriendOnly: true }
+        ]
+      }
+    ];
+
+    const COMPARISON_DIMENSIONS = [
+      {
+        title: '1. จังหวะการแยกตัว โลจิสติกส์ & การเข้าพัก Airbnb 7 คน+',
+        winner: 'after',
+        winnerLabel: 'ผู้ชนะ: หลังทริป',
+        before: 'เพื่อนบินมาถึงดึกมาก (23:15 น. คืนพฤหัส) ทำให้กลุ่มต้องคุมเวลาเข้าซัปโปโรและย้ายจาก Airbnb มา Toyoko Inn วุ่นวายกว่า',
+        after: 'วันอาทิตย์ที่ 7 มี.ค. เช็คเอาต์จาก Toyoko Inn พร้อมกัน ส่งเพื่อนกลับแล้วกลุ่ม 7 คน+ ย้ายเข้าบ้านพัก Airbnb (เช็คอิน 15:00–16:00 น. พอดี!) หรือขึ้น JR/รถตู้ไปเมืองถัดไปได้ทันที'
+      },
+      {
+        title: '2. สภาพร่างกายและความสมดุลอารมณ์ทริป',
+        winner: 'after',
+        winnerLabel: 'ผู้ชนะ: หลังทริป',
+        before: 'แรงเต็ม 100% ใน 2 วันแรก แต่พอถึงวันศุกร์–เสาร์ที่ต้องเดินซัปโปโรและนั่งรถทัวร์บิเอะจะเริ่มล้าสะสม',
+        after: '4 วันแรกเที่ยวตามแผนหลักสนุกเต็มที่ หลังวันที่ 7 ปรับเข้าโหมด Slow Travel นอนบ้านพัก Airbnb สังสรรค์กลุ่มใหญ่ หรือเหมารถตู้แช่ออนเซ็นปิดทริปได้ฟินที่สุด'
+      },
+      {
+        title: '3. เงื่อนไขเทศกาลและคุณภาพหิมะ',
+        winner: 'before',
+        winnerLabel: 'ผู้ชนะ: ก่อนทริป',
+        before: 'เป็นทางเลือกเดียวสำหรับเทศกาลน้ำตกน้ำแข็งโซอุนเคียว (ปิด 7 มี.ค.) และชัวร์กว่าสำหรับ Tomamu Ice Village และพาเหรดเพนกวิน',
+        after: 'อุณหภูมิกลางวันในเมืองอาจขยับเป็น 0 ถึง +5°C หิมะริมถนนเริ่มละลาย แต่เมืองออนเซ็นในหุบเขา โอตารุ อาซาฮิคาวะ และฮาโกดาเตะยังเที่ยวสบายมาก'
+      },
+      {
+        title: '4. ราคาที่พัก Airbnb / เรียวกัง และความหนาแน่น',
+        winner: 'tie',
+        winnerLabel: 'เสมอกัน (ได้เปรียบทั้งคู่)',
+        before: 'ช่วง 2–3 มี.ค. (อังคาร–พุธ) เป็นวันธรรมดา ค่าที่พักและเรียวกังถูกกว่าคืนวันเสาร์ 30–50%',
+        after: 'ช่วง 7–9 มี.ค. (อาทิตย์–อังคาร) เป็นวันธรรมดาเช่นกัน บ้านพัก Airbnb หลังใหญ่สำหรับ 7–10 คนว่างเยอะและหารตกคนละถูกมาก'
+      },
+      {
+        title: '5. การใช้วันลาทำงาน',
+        winner: 'after',
+        winnerLabel: 'ผู้ชนะ: หลังทริป',
+        before: 'มักต้องลาเพิ่มวันอังคาร–พฤหัส (รวมเป็น 3–4 วันทำการ)',
+        after: 'แผนเดิมลาแค่วันศุกร์ 1 วัน หากต่อจันทร์ที่ 8 – อังคารที่ 9 มี.ค. จะลาเพิ่มแค่ 2 วัน (รวม 3 วันทำการ)'
+      }
+    ];
+
+    const SCENARIOS = [
+      {
+        id: 'noboribetsu',
+        rank: 1,
+        name: 'โนโบริเบ็ตสึ (Noboribetsu Onsen & Jigokudani)',
+        shortName: 'โนโบริเบ็ตสึ ออนเซ็น',
+        timing: 'after',
+        timingLabel: 'แนะนำหลังทริป',
+        trainTime: 'JR 1 ชม. 15 นาที / เหมารถตู้ 1.5 ชม.',
+        minBudget: 28000,
+        maxBudget: 48000,
+        defaultBudget: 36000,
+        categories: ['after', 'onsen', 'group7'],
+        group7Fit: 'ดีมาก (แนะนำเหมารถตู้ หาร 7 คน)',
+        group7Color: 'emerald',
+        airbnbTip: 'ในเมืองโนโบริเบ็ตสึมี Airbnb 7 คน+ น้อยมาก (ส่วนใหญ่เป็นเรียวกัง) — ทริคกลุ่ม 7 คน+: คืน อา. 7 นอน Airbnb ซัปโปโร (Susukino/Nakajima Park) แล้ววันจันทร์เหมารถตู้ไป-กลับ Noboribetsu + Lake Toya หรือพักเรียวกัง 1 คืนแยก 2–3 ห้อง',
+        vanOption: 'เหมารถตู้ 9–10 ที่นั่ง (~¥60,000/วัน ÷ 7 คน ≈ ¥8,570/คน) เก็บ Jigokudani + Footbath + Lake Toya ได้ครบในวันเดียว ไม่ต้องขนกระเป๋าขึ้นรถบัส!',
+        tags: ['Top Pick', 'ออนเซ็นหุบเขานรก', 'เหมาะเหมารถตู้ 7 คน+'],
+        summary: 'บาลานซ์ที่สุด พักฟื้นร่างกายด้วยออนเซ็นกำมะถัน ถ่ายรูปหุบเขานรกกลางหิมะ และเชื่อมไปสนามบินขากลับง่ายโดยไม่ต้องย้อนเข้าซัปโปโร',
+        trainDetail: 'JR Limited Express Hokuto/Suzuran จาก Sapporo -> Noboribetsu (1 ชม. 15 นาที) ต่อบัส 15 นาที (ข้อควรระวัง: หากไปคืน อา. 7 หลัง 16:30 น. จะถึง 18:45 น. ชนเวลาอาหารเย็นเรียวกัง! แนะนำออกจากโอตารุ 13:30 น. หรือเหมารถตู้วันจันทร์จากซัปโปโรแทน)',
+        jrAdvice: 'นักท่องเที่ยวไทย (Temporary Visitor): หากเดินทางด้วย JR ล้วน เช็กตั๋ว Sapporo–Noboribetsu Area Pass (4 วัน ¥10,000) คุ้มกว่าซื้อรายเที่ยว แต่ถ้ากลุ่ม 7 คน+ เลือกนอน Airbnb ซัปโปโร + เหมารถตู้ 1 วัน ไม่ต้องซื้อ Pass!',
+        day4Evening: [
+          { id: 'ext-nb-d4-1', time: '16:00', text: 'รับกระเป๋าที่ Toyoko Inn ส่งเพื่อนขึ้น JR ไปสนามบิน', icon: 'luggage' },
+          { id: 'ext-nb-d4-2', time: '16:45', text: '[ตัวเลือก A: Airbnb ซัปโปโร] เรียกแท็กซี่ 2 คันเข้าบ้านพัก Airbnb ย่าน Susukino/Nakajima Park สังสรรค์มื้อเย็นชิลล์ๆ (ไม่รีบชนเวลาเรียวกัง)', icon: 'home' },
+          { id: 'ext-nb-d4-3', time: '16:30', text: '[ตัวเลือก B: นอนเรียวกังคืนนี้] ขึ้น JR ไป Noboribetsu (ถึง ~18:45 น. แนะนำแจ้งเรียวกังเรื่องเวลามื้อเย็นล่วงหน้า หรือเลือกแผนไม่รวมมื้อเย็น)', icon: 'train-front' }
+        ],
+        days: [
+          {
+            dayLabel: 'Day 5',
+            date: 'จ. 8 มี.ค. 2027',
+            title: 'Noboribetsu Jigokudani & Onsen (JR หรือ เหมารถตู้ 7 คน+)',
+            events: [
+              { id: 'ext-nb-2', time: '09:00', text: 'ออกเดินทาง (ถ้าเหมารถตู้รับหน้า Airbnb ซัปโปโร 08:30 น.) ถึงหุบเขานรก Jigokudani และบ่อน้ำร้อน Oyunuma', icon: 'camera' },
+              { id: 'ext-nb-3', time: '11:30', text: 'แช่เท้าธรรมชาติกลางป่าหิมะ (Oyunumagawa Natural Footbath) และกินมื้อเที่ยงถนน Gokuraku-dori', icon: 'footprints' },
+              { id: 'ext-nb-4', time: '14:00', text: 'เลือกเที่ยวหมู่บ้านยุคเอโดะ Date Jidaimura / แช่ออนเซ็นแบบ Day-use (Dai-ichi Takimotokan) หรือแวะทะเลสาบโทยะต่อ (ถ้ารถตู้)', icon: 'waves' },
+              { id: 'ext-nb-5', time: '17:30', text: 'ชมหอนาฬิกายักษ์ Enma-do และกลับที่พัก (Airbnb ซัปโปโร หรือ เรียวกังโนโบริเบ็ตสึ)', icon: 'sparkles' }
+            ]
+          },
+          {
+            dayLabel: 'Day 6',
+            date: 'อ. 9 มี.ค. 2027',
+            title: 'Relaxing Morning & Direct to Airport',
+            events: [
+              { id: 'ext-nb-6', time: '09:00', text: 'พักผ่อนสบายๆ เก็บตกช้อปปิ้ง / แช่ออนเซ็นรอบเช้า', icon: 'coffee' },
+              { id: 'ext-nb-7', time: '11:30', text: 'เช็คเอาต์ เดินทางไปสนามบิน New Chitose (JR Rapid Airport 37 นาทีจากซัปโปโร หรือ 60 นาทีจาก Noboribetsu)', icon: 'train-front' },
+              { id: 'ext-nb-8', time: '13:30', text: 'ถึงสนามบิน New Chitose กินราเมนที่ Hokkaido Ramen Dojo & ซื้อของฝาก', icon: 'shopping-bag' },
+              { id: 'ext-nb-9', time: '18:00', text: 'บินกลับโตเกียว (Haneda) โดยสวัสดิภาพ', icon: 'plane-takeoff' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'otaru-yoichi',
+        rank: 2,
+        name: 'โอตารุค้างคืน & โยอิจิ (Otaru Airbnb & Nikka Whisky)',
+        shortName: 'โอตารุ & โยอิจิ (Airbnb)',
+        timing: 'after',
+        timingLabel: 'แนะนำหลังทริป',
+        trainTime: 'แยกที่โอตารุ + JR 25 นาที',
+        minBudget: 18000,
+        maxBudget: 30000,
+        defaultBudget: 24000,
+        categories: ['after', 'budget', 'photo', 'group7'],
+        group7Fit: 'ดีที่สุดสำหรับ Airbnb 7 คน+ ★',
+        group7Color: 'emerald',
+        airbnbTip: 'โอตารุมีบ้านไม้ญี่ปุ่น (Machiya) และบ้าน 2 ชั้นใกล้สถานี Otaru / Minami-Otaru รองรับ 7–10 คนเยอะมาก หารตกคนละ ~¥4,500–6,000/คืน ซื้อปู/หอยเชลล์จากตลาดมาปาร์ตี้ทำกินในบ้านได้ด้วย!',
+        vanOption: 'แทบไม่ต้องเหมารถตู้เลยเพราะ JR วิ่งตรง Otaru ↔ Yoichi แค่ 25 นาที และวันกลับนั่ง JR Rapid Airport ต่อเดียวถึงสนามบิน (หรือเหมารถตู้วันอาทิตย์เช้าขนกระเป๋า 7 ใบจาก Toyoko Inn มาส่ง Airbnb โอตารุเลย)',
+        tags: ['Airbnb 7 คน+ คุ้มสุด', 'ประหยัดงบ', 'ไม่ย้อนทาง', 'คลองยามค่ำ'],
+        summary: 'แก้จุดอ่อนแผนเดิมที่ต้องรีบกลับจากโอตารุตอนบ่ายสาม! แยกตัวเข้าบ้านพัก Airbnb โอตารุเลยเพื่อเก็บแสงเย็นริมคลอง ต่อด้วยโรงกลั่นวิสกี้ Nikka และนั่ง JR ต่อเดียวถึงสนามบิน',
+        trainDetail: 'วันอาทิตย์ส่งกระเป๋าไปล็อกเกอร์สถานี Otaru หรือเหมารถตู้ขนกระเป๋ามาฝาก Airbnb เลย | วันจันทร์: JR Otaru ↔ Yoichi (25 นาที/เที่ยว) | วันอังคาร: JR Rapid Airport ยิงตรง Otaru -> New Chitose Airport (~75 นาที ต่อเดียว!)',
+        jrAdvice: 'ไม่ต้องซื้อ JR Pass! แตะบัตร IC Card (Suica/ICOCA) หรือซื้อตั๋วรายเที่ยวถูกกว่ามาก (ค่ารถไฟรวมทั้งหมดแค่ ~¥3,000/คน)',
+        day4Evening: [
+          { id: 'ext-oy-d4-1', time: '15:00', text: 'ส่งเพื่อนขึ้น JR กลับซัปโปโร ส่วนกลุ่ม 7 คน+ เดิน/เรียกแท็กซี่ 2 คันเข้าเช็คอินบ้านพัก Airbnb โอตารุ', icon: 'home' },
+          { id: 'ext-oy-d4-2', time: '17:00', text: 'ถ่ายรูปแสงเย็น Blue Hour ริมคลองโอตารุ (สวยกว่ากลางวันมาก!) & ขึ้นกระเช้า Mt. Tenguyama ชมวิวเมือง', icon: 'sunset' },
+          { id: 'ext-oy-d4-3', time: '19:30', text: 'มื้อเย็นร้านอิซากายะในโอตารุ หรือซื้ออาหารทะเล/ของสดมาปาร์ตี้กันที่บ้านพัก Airbnb', icon: 'utensils' }
+        ],
+        days: [
+          {
+            dayLabel: 'Day 5',
+            date: 'จ. 8 มี.ค. 2027',
+            title: 'Nikka Whisky Yoichi & Asarigawa Onsen',
+            events: [
+              { id: 'ext-oy-2', time: '09:00', text: 'นั่ง JR 25 นาทีไปสถานี Yoichi เดิน 3 นาทีถึง Nikka Whisky Distillery (ต้องจองทัวร์ล่วงหน้าผ่านเว็บ)', icon: 'wine' },
+              { id: 'ext-oy-3', time: '12:00', text: 'กินข้าวหน้าอาหารทะเลสด Kaisen-don ที่ร้าน Kakizaki Shoten หน้าสถานี (กลุ่ม 7 คนแนะนำไปก่อนเที่ยง)', icon: 'fish' },
+              { id: 'ext-oy-4', time: '15:00', text: 'นั่ง JR กลับโอตารุ แวะแช่ออนเซ็นที่ Asarigawa Onsen หรือเดินคาเฟ่ชิลล์ๆ ริมคลอง', icon: 'waves' }
+            ]
+          },
+          {
+            dayLabel: 'Day 6',
+            date: 'อ. 9 มี.ค. 2027',
+            title: 'Quiet Otaru Morning & Airport Express',
+            events: [
+              { id: 'ext-oy-5', time: '09:00', text: 'เดินเก็บตกถนน Sakaimachi รอบเช้าแบบคนโล่งๆ ช้อปเครื่องแก้ว & กาแฟ', icon: 'camera' },
+              { id: 'ext-oy-6', time: '13:30', text: 'ขึ้น JR Rapid Airport ต่อเดียวจากสถานี Otaru ตรงสู่สนามบิน New Chitose (75 นาที)', icon: 'train-front' },
+              { id: 'ext-oy-7', time: '18:00', text: 'บินกลับโตเกียว (Haneda)', icon: 'plane-takeoff' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'asahikawa',
+        rank: 3,
+        name: 'อาซาฮิคาวะ (Asahikawa Airbnb & สวนสัตว์อาซาฮิยามะ)',
+        shortName: 'อาซาฮิคาวะ & เพนกวิน',
+        timing: 'after',
+        timingLabel: 'แนะนำหลังทริป',
+        trainTime: 'JR 1 ชม. 25 นาที',
+        minBudget: 24000,
+        maxBudget: 36000,
+        defaultBudget: 30000,
+        categories: ['after', 'budget', 'photo', 'group7'],
+        group7Fit: 'ดีมาก (Airbnb ราคาถูก & รถไฟถี่)',
+        group7Color: 'emerald',
+        airbnbTip: 'อาซาฮิคาวะมีบ้านพักทั้งหลังสำหรับ 7–10 คนใกล้สถานี JR Asahikawa ราคาดีมาก (~¥4,000–5,500/คน/คืน) และรอบสถานีมีร้านอาหาร/Aeon Mall ครบ',
+        vanOption: 'วันจันทร์ 8 มี.ค. แนะนำเหมารถตู้ท้องถิ่นหรือเรียกแท็กซี่ 2 คันจากที่พักไปสวนสัตว์อาซาฮิยามะ (แทนการเบียดรถบัส 40 นาที 7 คนพร้อมกัน) แล้วต่อโรงสาเก Otokoyama + Ramen Village สบายกว่าเยอะ',
+        tags: ['Airbnb 7 คน+ คุ้ม', 'พาเหรดเพนกวิน 11:00', 'ราเมนระดับตำนาน'],
+        summary: 'เมืองใหญ่อันดับ 2 ที่หนาวและหิมะแน่นกว่าซัปโปโร ไฮไลต์คือพาเหรดเพนกวินเดินบนหิมะรอบ 11:00 น. และตระเวนกินราเมนโชยุเจ้าดัง',
+        trainDetail: 'JR Limited Express Lilac / Kamui จาก Sapporo -> Asahikawa (1 ชม. 25 นาที ออกถี่ทุก 30–60 นาที จองที่นั่งติดกัน 7 คนได้ง่าย) ต่อรถไปสวนสัตว์ 30–40 นาที',
+        jrAdvice: 'นักท่องเที่ยวไทย (Temporary Visitor): เช็กตั๋ว Sapporo–Furano Area Pass (4 วัน ¥10,000) ครอบคลุม Sapporo ↔ Asahikawa + Otaru + สนามบิน คุ้มมาก! (ถูกกว่าซื้อรายเที่ยว ~¥10,440)',
+        day4Evening: [
+          { id: 'ext-ak-d4-1', time: '16:00', text: 'รับกระเป๋าที่ Toyoko Inn ส่งเพื่อนไปสนามบิน แล้วกลุ่ม 7 คน+ เดินข้ามไปสถานี Sapporo', icon: 'luggage' },
+          { id: 'ext-ak-d4-2', time: '17:00', text: 'ขึ้น JR Limited Express Lilac/Kamui ไปอาซาฮิคาวะ (1 ชม. 25 นาที ถึง 18:25 น.)', icon: 'train-front' },
+          { id: 'ext-ak-d4-3', time: '19:00', text: 'เช็คอิน Airbnb อาซาฮิคาวะ แล้วออกไปกินราเมนโชยุเจ้าดัง (Santoka / Aoba) & อิซากายะ', icon: 'utensils' }
+        ],
+        days: [
+          {
+            dayLabel: 'Day 5',
+            date: 'จ. 8 มี.ค. 2027',
+            title: 'Asahiyama Zoo Penguin Parade & Ramen',
+            events: [
+              { id: 'ext-ak-2', time: '09:30', text: 'นั่งรถตู้เหมา/แท็กซี่ 2 คันไปสวนสัตว์อาซาฮิยามะ ให้ทันเปิด 10:30 น. จองมุมถ่ายรูปพาเหรดเพนกวินรอบ 11:00 น.', icon: 'camera' },
+              { id: 'ext-ak-3', time: '14:30', text: 'แวะ Asahikawa Ramen Village หรือโรงสาเก Otokoyama Sake Park ชิมสาเกฟรี', icon: 'wine' },
+              { id: 'ext-ak-4', time: '18:00', text: 'เดินเล่นถนนคนเดิน Heiwa-dori และซื้อของกินที่ Aeon Mall ติดสถานีกลับบ้านพัก', icon: 'shopping-bag' }
+            ]
+          },
+          {
+            dayLabel: 'Day 6',
+            date: 'อ. 9 มี.ค. 2027',
+            title: 'Asahibashi Bridge & Return',
+            events: [
+              { id: 'ext-ak-5', time: '09:30', text: 'ถ่ายรูปสะพานเหล็ก Asahibashi และแวะคาเฟ่ในเมือง', icon: 'coffee' },
+              { id: 'ext-ak-6', time: '13:00', text: 'นั่ง JR กลับซัปโปโรแล้วต่อ Rapid Airport ไปสนามบิน (เผื่อเวลารวม 2.5 ชม.)', icon: 'train-front' },
+              { id: 'ext-ak-7', time: '18:30', text: 'บินกลับโตเกียว (Haneda)', icon: 'plane-takeoff' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sounkyo',
+        rank: 4,
+        name: 'โซอุนเคียว & อาซาฮิคาวะ (Sounkyo Ice Waterfall)',
+        shortName: 'โซอุนเคียว เทศกาลน้ำแข็ง',
+        timing: 'before',
+        timingLabel: 'ก่อนทริปเท่านั้น!',
+        trainTime: 'JR 1 ชม. 25 นาที + บัส/รถตู้',
+        minBudget: 35000,
+        maxBudget: 48000,
+        defaultBudget: 42000,
+        categories: ['before', 'onsen', 'photo'],
+        group7Fit: 'ปานกลาง (โซอุนเคียวมีแต่เรียวกัง — ต้องจองรถรับส่งล่วงหน้า)',
+        group7Color: 'amber',
+        airbnbTip: 'ในหุบเขาโซอุนเคียวไม่มี Airbnb (มีแต่โรงแรมออนเซ็น/เรียวกัง ต้องจอง 2–3 ห้อง) แต่คืนที่ 2 (พ. 3 มี.ค.) ออกมานอน Airbnb ที่ตัวเมืองอาซาฮิคาวะได้สบาย',
+        vanOption: 'กลุ่ม 7 คน+ ถ้านั่งรถรับส่งโรงแรมต้องจองล่วงหน้าอย่างน้อย 2–3 สัปดาห์ หรือเหมารถตู้จาก Asahikawa -> Sounkyo (~1 ชม. 15 นาที) จะยืดหยุ่นกว่า Dohoku Bus มาก',
+        tags: ['วันสุดท้าย 7 มี.ค.', 'เทศกาลน้ำตกน้ำแข็ง', 'ออนเซ็นหุบเขา'],
+        summary: 'ทางเลือกเดียวที่จะได้สัมผัสเทศกาลน้ำตกน้ำแข็งโซอุนเคียวเปิดไฟสุดอลังการ (ปิด 7 มี.ค. 2027) พร้อมออนเซ็นหุบเขาและเก็บสวนสัตว์อาซาฮิยามะก่อนรวมกลุ่ม',
+        trainDetail: 'JR ไปสถานี Asahikawa (1 ชม. 25 นาที) แล้วต่อรถรับส่งฟรีของโรงแรมโซอุนเคียว (ต้องจองล่วงหน้า) หรือเหมารถตู้ ~1 ชม. 15 นาที',
+        jrAdvice: 'ซื้อ Sapporo–Furano Area Pass (4 วัน ¥10,000) หรือตั๋ว JR รายเที่ยว Sapporo ↔ Asahikawa + รถรับส่งฟรีของโรงแรมโซอุนเคียว',
+        days: [
+          {
+            dayLabel: 'Day -2',
+            date: 'อ. 2 มี.ค. 2027',
+            title: 'Sounkyo Onsen Ice Waterfall Festival',
+            events: [
+              { id: 'ext-sk-1', time: '11:00', text: 'บินถึง CTS นั่ง JR ไปอาซาฮิคาวะ แล้วต่อรถรับส่งโรงแรม/รถตู้เข้าหุบเขาโซอุนเคียว', icon: 'bus' },
+              { id: 'ext-sk-2', time: '16:00', text: 'เช็คอินเรียวกัง แช่ออนเซ็นกลางหุบเขาหิมะ', icon: 'waves' },
+              { id: 'ext-sk-3', time: '18:00', text: 'ชมเทศกาลน้ำตกน้ำแข็ง Sounkyo Ice Waterfall Festival เปิดไฟหลากสี & อุโมงค์น้ำแข็ง', icon: 'sparkles' }
+            ]
+          },
+          {
+            dayLabel: 'Day -1',
+            date: 'พ. 3 มี.ค. 2027',
+            title: 'Kurodake Ropeway & Asahikawa Stay',
+            events: [
+              { id: 'ext-sk-4', time: '09:00', text: 'นั่งกระเช้า Kurodake Ropeway ชมวิวเทือกเขาไดเซ็ตสึซัง', icon: 'mountain' },
+              { id: 'ext-sk-5', time: '13:00', text: 'ออกมานอน Airbnb ตัวเมืองอาซาฮิคาวะ กินราเมนและอิซากายะ', icon: 'utensils' },
+              { id: 'ext-sk-6', time: 'เช้า พฤ. 4', text: 'เก็บสวนสัตว์อาซาฮิยามะรอบ 11:00 น. บ่ายนั่ง JR เข้าซัปโปโรรอรับเพื่อนคืนพฤหัส', icon: 'train-front' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'toya',
+        rank: 5,
+        name: 'ทะเลสาบโทยะ (Lake Toya Onsen & Mt. Usu)',
+        shortName: 'ทะเลสาบโทยะ ออนเซ็น',
+        timing: 'after',
+        timingLabel: 'แนะนำหลังทริป',
+        trainTime: 'JR 1 ชม. 50 นาที / รถตู้ 2 ชม.',
+        minBudget: 32000,
+        maxBudget: 48000,
+        defaultBudget: 40000,
+        categories: ['after', 'onsen', 'photo'],
+        group7Fit: 'ปานกลาง (บัสเย็นหายาก — แนะนำเหมารถตู้จากซัปโปโร)',
+        group7Color: 'amber',
+        airbnbTip: 'ริมทะเลสาบโทยะมีบ้านพัก Airbnb น้อย (ส่วนใหญ่เป็นโรงแรมออนเซ็นใหญ่ๆ) — แนะนำสำหรับ 7 คน+: คืน อา. 7 นอน Airbnb ซัปโปโร แล้ววันจันทร์เหมารถตู้เที่ยว Lake Toya + Mt. Usu + Noboribetsu หรือจอง Shuttle Bus ฟรีของโรงแรมรอบกลางวัน',
+        vanOption: 'เหมารถตู้พร้อมคนขับจากซัปโปโร (~¥60,000–65,000/วัน ÷ 7 คน ≈ ¥9,000/คน) แก้ปัญหารถบัสจากสถานี JR Toya รอบเย็นน้อยและไม่ต้องลากกระเป๋า 7 ใบ',
+        tags: ['ออนเซ็นริมทะเลสาบ', 'วิวภูเขาไฟโยเทย์', 'แนะนำเหมารถตู้'],
+        summary: 'ทะเลสาบปล่องภูเขาไฟที่ไม่เป็นน้ำแข็งในหน้าหนาว เหมาะกับการนอนแช่ออนเซ็นอินฟินิตี้ชมวิวภูเขาไฟโยเทย์และขึ้นกระเช้าภูเขาไฟอุสุ',
+        trainDetail: 'JR Limited Express Hokuto จาก Sapporo -> Toya (1 ชม. 50 นาที) ต่อบัส 15 นาที (⚠️ บัสจาก JR Toya รอบค่ำหมดเร็ว ~19:30 น. ถ้าไปคืน อา. 7 หลัง 16:30 น. จะฉิวเฉียดมาก แนะนำนอนซัปโปโรคืนอาทิตย์แล้วออกเช้าจันทร์)',
+        jrAdvice: 'หากใช้โรงแรมที่มี Shuttle Bus ฟรีจากซัปโปโรจะประหยัดมาก หรือเหมารถตู้หาร 7 คนเที่ยวควบ Lake Toya + Noboribetsu จะคุ้มกว่าซื้อ JR Pass',
+        day4Evening: [
+          { id: 'ext-ty-d4-1', time: '16:00', text: 'รับกระเป๋าที่ Toyoko Inn ส่งเพื่อนขึ้น JR ไปสนามบิน', icon: 'luggage' },
+          { id: 'ext-ty-d4-2', time: '16:45', text: '[แนะนำสำหรับ 7 คน+] เช็คอิน Airbnb ซัปโปโรพักผ่อน 1 คืน (เลี่ยงบัส JR Toya รอบดึกและเวลาปิดมื้อเย็นเรียวกัง)', icon: 'home' }
+        ],
+        days: [
+          {
+            dayLabel: 'Day 5',
+            date: 'จ. 8 มี.ค. 2027',
+            title: 'Lake Toya Cruise, Mt. Usu & Onsen',
+            events: [
+              { id: 'ext-ty-2', time: '08:30', text: 'ขึ้นรถตู้เหมา (หรือ JR Hokuto รอบเช้า) มุ่งหน้าทะเลสาบโทยะ (~2 ชม.)', icon: 'bus' },
+              { id: 'ext-ty-3', time: '11:00', text: 'ขึ้นกระเช้าภูเขาไฟอุสุ (Mt. Usu) ชมปากปล่องภูเขาไฟ Showa-shinzan & กินมื้อเที่ยงริมน้ำ', icon: 'mountain' },
+              { id: 'ext-ty-4', time: '14:30', text: 'เดินถ่ายรูปริมทะเลสาบ ล่องเรือชมเกาะ Nakajima และเช็คอินโรงแรมออนเซ็นริมน้ำ', icon: 'camera' },
+              { id: 'ext-ty-5', time: '18:00', text: 'ชมอุโมงค์ไฟประดับ Illumination ในเมืองออนเซ็น & แช่ออนเซ็นอินฟินิตี้วิวทะเลสาบ', icon: 'sparkles' }
+            ]
+          },
+          {
+            dayLabel: 'Day 6',
+            date: 'อ. 9 มี.ค. 2027',
+            title: 'Morning Lake View & Direct to Airport',
+            events: [
+              { id: 'ext-ty-6', time: '08:30', text: 'ชมแสงเช้าสะท้อนผิวน้ำและยอดเขาโยเทย์ จิบกาแฟริมทะเลสาบ', icon: 'coffee' },
+              { id: 'ext-ty-7', time: '11:30', text: 'นั่ง JR จากสถานี Toya ไป Minami-Chitose ต่อเข้าสนามบิน New Chitose (~1 ชม. 35 นาที)', icon: 'train-front' },
+              { id: 'ext-ty-8', time: '18:00', text: 'บินกลับโตเกียว (Haneda)', icon: 'plane-takeoff' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'hakodate',
+        rank: 6,
+        name: 'ฮาโกดาเตะ Open-Jaw (Hakodate Airbnb + บินกลับ HKD)',
+        shortName: 'ฮาโกดาเตะ (บินกลับตรง)',
+        timing: 'after',
+        timingLabel: 'แนะนำหลังทริป',
+        trainTime: 'JR 3 ชม. 40 นาที',
+        minBudget: 32000,
+        maxBudget: 46000,
+        defaultBudget: 39000,
+        categories: ['after', 'photo', 'group7'],
+        group7Fit: 'ดีมาก (Airbnb Motomachi สวยมาก + ไม่ย้อนทาง)',
+        group7Color: 'emerald',
+        airbnbTip: 'ย่าน Motomachi / ใกล้สถานี JR Hakodate มีบ้านพักสไตล์ยุโรปและบ้านญี่ปุ่นรีโนเวตสำหรับ 7–10 คนสวยมาก เดินเที่ยวโกดังอิฐแดง-กระเช้า-ตลาดเช้าได้ง่าย',
+        vanOption: 'ในเมืองฮาโกดาเตะใช้รถราง (Tram) หรือแบ่งขึ้นแท็กซี่ 2 คันสะดวกและถูกมาก (สนามบิน HKD ห่างตัวเมืองแค่ 20 นาที แท็กซี่ 2 คันหาร 7 คนถูกกว่าบัสอีก!)',
+        tags: ['Airbnb 7 คน+ สวยมาก', 'วิวกลางคืน Top 3 ญี่ปุ่น', 'บินกลับตรง HKD'],
+        summary: 'ลงใต้สัมผัสเมืองท่าสไตล์ยุโรป โกดังอิฐแดง รถรางคลาสสิก และวิวกลางคืน Mount Hakodate โดยจองตั๋วบินกลับจากสนามบินฮาโกดาเตะ (HKD) เพื่อไม่ย้อนทาง',
+        trainDetail: 'JR Limited Express Hokuto จาก Sapporo (17:30 น.) -> Hakodate (21:15 น. — เช็คอิน Airbnb แบบ Self Check-in ได้เลยไม่ต้องห่วงเวลามื้อเย็น!) ขากลับไปสนามบิน HKD แค่ 20 นาที',
+        jrAdvice: 'ซื้อตั๋ว JR ขาเดียว Sapporo -> Hakodate (~¥9,440) คุ้มกว่าซื้อ Pass เพราะขากลับบินออกจากสนามบิน HKD เลย (จองที่นั่ง 7 คนติดกันล่วงหน้าผ่าน Eki-net)',
+        day4Evening: [
+          { id: 'ext-hk-d4-1', time: '16:00', text: 'รับกระเป๋าที่ Toyoko Inn ส่งเพื่อนไปสนามบิน แล้วซื้อเบนโตะ/ขนมขึ้นรถไฟที่สถานี Sapporo', icon: 'luggage' },
+          { id: 'ext-hk-d4-2', time: '17:30', text: 'ขึ้น JR Limited Express Hokuto มุ่งหน้าฮาโกดาเตะ (3 ชม. 40 นาที นั่งชิลล์กินเบนโตะในขบวน)', icon: 'train-front' },
+          { id: 'ext-hk-d4-3', time: '21:15', text: 'ถึงสถานี Hakodate เรียกแท็กซี่ 2 คันเข้า Self Check-in บ้านพัก Airbnb ย่าน Motomachi/หน้าสถานี', icon: 'home' }
+        ],
+        days: [
+          {
+            dayLabel: 'Day 5',
+            date: 'จ. 8 มี.ค. 2027',
+            title: 'Morning Market, Goryokaku & Mt. Hakodate',
+            events: [
+              { id: 'ext-hk-2', time: '08:00', text: 'ตลาดเช้า Hakodate Morning Market กินข้าวหน้าไข่หอยเม่น & ตกหมึกสด', icon: 'fish' },
+              { id: 'ext-hk-3', time: '10:30', text: 'นั่งรถรางไปหอคอย Goryokaku ชมป้อมรูปดาว 5 แฉกกลางหิมะ', icon: 'star' },
+              { id: 'ext-hk-4', time: '13:30', text: 'เดินย่าน Motomachi เนิน Hachiman-zaka โกดังอิฐแดง Kanemori & เบอร์เกอร์ Lucky Pierrot', icon: 'camera' },
+              { id: 'ext-hk-5', time: '17:00', text: 'ขึ้นกระเช้า Mount Hakodate ชม 1 ใน 3 วิวกลางคืนที่สวยที่สุดของญี่ปุ่น', icon: 'sparkles' }
+            ]
+          },
+          {
+            dayLabel: 'Day 6',
+            date: 'อ. 9 มี.ค. 2027',
+            title: 'Yunokawa Onsen & Direct Flight HKD',
+            events: [
+              { id: 'ext-hk-6', time: '09:30', text: 'แวะ Yunokawa Onsen หรือสวนพฤกษศาสตร์ดูลิงแช่ออนเซ็น', icon: 'waves' },
+              { id: 'ext-hk-7', time: '14:00', text: 'นั่งรถบัส/แท็กซี่ 2 คันแค่ 20 นาทีถึงสนามบินฮาโกดาเตะ (HKD) บินตรงกลับ Haneda', icon: 'plane-takeoff' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'shikotsu',
+        rank: 7,
+        name: 'ทะเลสาบชิโคสึ (Lake Shikotsu Onsen)',
+        shortName: 'ทะเลสาบชิโคสึ พรีเมียม',
+        timing: 'before',
+        timingLabel: 'แนะนำก่อนทริป',
+        trainTime: 'บัสตรงสนามบิน 55 นาที / รถตู้',
+        minBudget: 35000,
+        maxBudget: 55000,
+        defaultBudget: 45000,
+        categories: ['before', 'onsen', 'photo'],
+        group7Fit: 'เหมาะกับเรียวกัง (ไม่มี Airbnb ใหญ่ริมทะเลสาบ)',
+        group7Color: 'amber',
+        airbnbTip: 'ริมทะเลสาบชิโคสึเป็นเขตอุทยาน ไม่มี Airbnb กลุ่มใหญ่ (มีแต่เรียวกังพรีเมียมอย่าง Mizu no Uta / Marukoma ต้องจอง 2–3 ห้อง) แต่คืน พ. 3 เข้ามานอน Airbnb ซัปโปโรได้',
+        vanOption: 'กลุ่ม 7 คน+ เหมารถตู้จากสนามบิน New Chitose เข้า Lake Shikotsu (45 นาที) แวะ Mitsui Outlet Park ได้เลย สะดวกกว่า Chuo Bus ที่รอบน้อยมาก',
+        tags: ['น้ำใสที่สุดในญี่ปุ่น', 'ใกล้สนามบินมาก', 'สงบหรูหรา'],
+        summary: 'บินมาก่อนเพื่อนแล้วเข้าเรียวกังริมทะเลสาบน้ำใสทันที (แม้เทศกาลน้ำแข็งจบ 23 ก.พ. แต่ความสงบต้น มี.ค. คือสวรรค์สายพักผ่อน)',
+        trainDetail: 'Chuo Bus ตรงจาก New Chitose Airport -> Lake Shikotsu (~55 นาที) หรือเหมารถตู้ 45 นาที วันเข้าซัปโปโรนั่งบัสมาสถานี JR Chitose ต่อ Rapid Airport 30 นาที',
+        jrAdvice: 'ไม่ต้องซื้อ JR Pass! ใช้บัตร IC Card แตะรถบัสและ JR Rapid Airport หรือเหมารถตู้รับ-ส่งจากสนามบินประหยัดเวลากว่ามาก',
+        days: [
+          {
+            dayLabel: 'Day -2',
+            date: 'อ. 2 มี.ค. 2027',
+            title: 'Lake Shikotsu Onsen & Yamasen Bridge',
+            events: [
+              { id: 'ext-sc-1', time: '11:30', text: 'บินถึง CTS นั่งบัสตรง/รถตู้ 55 นาทีเข้า Lake Shikotsu เช็คอินเรียวกังริมน้ำ', icon: 'bus' },
+              { id: 'ext-sc-2', time: '15:00', text: 'เดินถ่ายรูปสะพานเหล็กแดง Yamasen Bridge และวิวภูเขา Tarumae ปกคลุมหิมะ', icon: 'camera' },
+              { id: 'ext-sc-3', time: '18:00', text: 'ดินเนอร์ไคเซกิ & แช่ออนเซ็นธรรมชาติริมทะเลสาบ', icon: 'waves' }
+            ]
+          },
+          {
+            dayLabel: 'Day -1',
+            date: 'พ. 3 มี.ค. 2027',
+            title: 'Clear Kayak / Chitose & Early Sapporo',
+            events: [
+              { id: 'ext-sc-4', time: '09:30', text: 'พายเรือคายัคท้องใสในฤดูหนาว (Clear Kayak) หรือเดินเล่นริมทะเลสาบ', icon: 'compass' },
+              { id: 'ext-sc-5', time: '13:30', text: 'แวะ Salmon Aquarium หรือ Mitsui Outlet Park แล้วเข้าซัปโปโร', icon: 'shopping-bag' },
+              { id: 'ext-sc-6', time: 'พฤ. 4', text: 'เก็บตกในซัปโปโรแบบชิลล์ๆ (ม.ฮอกไกโด, ศาลเจ้าฮอกไกโด) รอรับเพื่อนคืนพฤหัส', icon: 'hotel' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'tomamu',
+        rank: 8,
+        name: 'โทมามุ (Hoshino Resorts Tomamu & Ice Village)',
+        shortName: 'โทมามุ Ice Village',
+        timing: 'both',
+        timingLabel: 'ก่อน หรือ หลังทริป',
+        trainTime: 'JR 1 ชม. 40 นาที',
+        minBudget: 45000,
+        maxBudget: 70000,
+        defaultBudget: 56000,
+        categories: ['before', 'after', 'photo'],
+        group7Fit: 'รีสอร์ตครบจบในที่เดียว (ห้อง Family Suite 4–5 คน/ห้อง)',
+        group7Color: 'sky',
+        airbnbTip: 'โทมามุไม่มี Airbnb รอบรีสอร์ต แต่ Hoshino Resorts Tomamu มีห้องแบบ Family Suite พักได้ 4–5 คน/ห้อง (7 คนจองแค่ 2 ห้อง!) ไม่ต้องเดินออกไปไหนเลยครบจบในรีสอร์ต',
+        vanOption: 'นั่ง JR Ozora/Tokachi สะดวกที่สุดเพราะสถานี Tomamu มีรถ Shuttle ของรีสอร์ตรอรับทุกขบวน และวันกลับนั่ง JR ตรงไปสนามบิน Minami-Chitose แค่ 70 นาที',
+        tags: ['หมู่บ้านน้ำแข็งถึง ~10 มี.ค.', 'ระเบียงน้ำค้างแข็ง', 'ครบจบในรีสอร์ต'],
+        summary: 'สัมผัสโลกแฟนตาซีใน Ice Village (Ice Bar, Ice Chapel, พลุ 19:30 น.) ขึ้นกระเช้าชม Terrace of Frost Tree และเล่นสระคลื่นในร่มอุ่นๆ โดยไม่ต้องเล่นสกี',
+        trainDetail: 'JR Limited Express Ozora / Tokachi จาก Sapporo -> Tomamu (1 ชม. 40 นาที) มีรถรีสอร์ตรอรับทุกขบวน | ขากลับ JR ตรงไป Minami-Chitose (~70 นาที)',
+        jrAdvice: 'ซื้อตั๋ว JR รายเที่ยว Sapporo -> Tomamu -> Minami-Chitose (~¥10,000) คุ้มกว่า Hokkaido Rail Pass 5 วัน',
+        day4Evening: [
+          { id: 'ext-tm-d4-1', time: '16:00', text: 'รับกระเป๋าที่ Toyoko Inn ส่งเพื่อนไปสนามบิน แล้วเดินไปสถานี Sapporo', icon: 'luggage' },
+          { id: 'ext-tm-d4-2', time: '17:30', text: 'นั่ง JR Ozora/Tokachi ไปลงสถานี Tomamu (~19:15 น.) ต่อรถรับส่งรีสอร์ตเข้าเช็คอิน', icon: 'train-front' },
+          { id: 'ext-tm-d4-3', time: '20:00', text: 'กินมื้อเย็นที่โซน Hotalu Street & เดินเล่น Ice Village รอบค่ำ (เก็บพลุ 19:30 น. ไว้ดูคืนวันจันทร์แบบไม่รีบ!)', icon: 'sparkles' }
+        ],
+        days: [
+          {
+            dayLabel: 'Day 5',
+            date: 'จ. 8 มี.ค. 2027',
+            title: 'Frost Tree Terrace & Ice Village Fireworks',
+            events: [
+              { id: 'ext-tm-2', time: '09:30', text: 'ขึ้นกระเช้าชม Terrace of Frost Tree (ระเบียงต้นไม้น้ำค้างแข็ง) & จิบช็อกโกแลตร้อน', icon: 'mountain' },
+              { id: 'ext-tm-3', time: '14:00', text: 'เดินเล่นโซน Hotalu Street เล่นน้ำอุ่นที่ Mina-Mina Beach และแช่ออนเซ็น Kirin-no Yu', icon: 'waves' },
+              { id: 'ext-tm-4', time: '19:00', text: 'เข้า Ice Village ชมพลุรอบ 19:30 น. ถ่ายรูป Ice Bar และชมโบสถ์แห่งสายน้ำ (Chapel on the Water) 20:30 น.', icon: 'sparkles' }
+            ]
+          },
+          {
+            dayLabel: 'Day 6',
+            date: 'อ. 9 มี.ค. 2027',
+            title: 'Forest Buffet & Direct JR to Airport',
+            events: [
+              { id: 'ext-tm-5', time: '08:30', text: 'บุฟเฟต์เช้าวิวป่าสนที่ห้องอาหาร Nininupuri', icon: 'coffee' },
+              { id: 'ext-tm-6', time: '12:00', text: 'ขึ้นรถรับส่งสถานี Tomamu นั่ง JR ตรงไป Minami-Chitose ต่อเข้าสนามบิน (~70 นาที)', icon: 'train-front' },
+              { id: 'ext-tm-7', time: '18:00', text: 'บินกลับโตเกียว (Haneda)', icon: 'plane-takeoff' }
+            ]
+          }
+        ],
+        beforeDays: [
+          {
+            dayLabel: 'Day -2',
+            date: 'อ. 2 มี.ค. 2027',
+            title: 'Tomamu Arrival & Ice Village Fireworks',
+            events: [
+              { id: 'ext-tm-b1', time: '12:30', text: 'บินถึง CTS นั่ง JR จาก Minami-Chitose ตรงเข้า Tomamu (~70 นาที) เช็คอินรีสอร์ต', icon: 'train-front' },
+              { id: 'ext-tm-b2', time: '16:00', text: 'เดินโซน Hotalu Street เล่นน้ำอุ่น Mina-Mina Beach & แช่ออนเซ็น Kirin-no Yu', icon: 'waves' },
+              { id: 'ext-tm-b3', time: '19:00', text: 'เข้า Ice Village ดูพลุ 19:30 น. & ชมโบสถ์แห่งสายน้ำ (Chapel on the Water)', icon: 'sparkles' }
+            ]
+          },
+          {
+            dayLabel: 'Day -1',
+            date: 'พ. 3 มี.ค. 2027',
+            title: 'Frost Tree Terrace & Train to Sapporo',
+            events: [
+              { id: 'ext-tm-b4', time: '09:00', text: 'ขึ้นกระเช้าชม Terrace of Frost Tree & บุฟเฟต์เช้า Nininupuri', icon: 'mountain' },
+              { id: 'ext-tm-b5', time: '14:00', text: 'นั่ง JR จาก Tomamu เข้าซัปโปโร (~1 ชม. 40 นาที) เก็บตกซัปโปโรรอเพื่อนวันพฤหัส', icon: 'train-front' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'jozankei-kitahiroshima',
+        rank: 9,
+        name: 'ซัปโปโร Airbnb + โจซังเค & Es Con Field',
+        shortName: 'ซัปโปโร Airbnb + โจซังเค',
+        timing: 'after',
+        timingLabel: 'แนะนำหลังทริป',
+        trainTime: 'บัส 60 นาที / JR 17 นาที',
+        minBudget: 22000,
+        maxBudget: 36000,
+        defaultBudget: 28000,
+        categories: ['after', 'onsen', 'budget', 'group7'],
+        group7Fit: 'ดีที่สุดถ้าไม่อยากย้ายเมืองไกล ★',
+        group7Color: 'emerald',
+        airbnbTip: 'นอน Airbnb หลังใหญ่ในซัปโปโร (Susukino / Nakajima Park / Odori) ยาว 2 คืนเลย! หาบ้าน 7–10 คนง่ายสุด ราคาดีสุด แล้ววันจันทร์ไป-กลับโจซังเคแบบตัวปลิว ไม่ต้องขนกระเป๋าอีกเลย',
+        vanOption: 'วันจันทร์เหมารถตู้ครึ่งวัน/เต็มวันไป Jozankei Onsen + ศาลเจ้าฮอกไกโด + Sapporo Beer Museum หาร 7 คนสบายมาก (แก้ปัญหา Kappa Liner เต็มเร็วและรอบสุดท้าย ~17:00 น.)',
+        tags: ['Airbnb ซัปโปโร 7 คน+', 'ไม่ต้องย้ายเมืองไกล', 'Es Con Field'],
+        summary: 'แผนที่เหนื่อยน้อยที่สุดสำหรับกลุ่ม 7 คน+! ย้ายเข้า Airbnb ซัปโปโร 2 คืน เที่ยวหุบเขาออนเซ็นโจซังเค เก็บตกศาลเจ้าฮอกไกโด/พิพิธภัณฑ์เบียร์ และแวะ Es Con Field ระหว่างทางไปสนามบิน',
+        trainDetail: 'บัส Kappa Liner (ต้องจองล่วงหน้า รอบสุดท้าย ~17:00 น.) หรือบัสสาย 7/8 จากซัปโปโร -> Jozankei (60–75 นาที) | วันกลับ: JR Rapid Airport 17 นาทีลง Kitahiroshima แวะ Es Con Field แล้วนั่ง JR อีก 20 นาทีถึงสนามบิน',
+        jrAdvice: 'ไม่ต้องซื้อ JR Pass! ใช้บัตร IC Card แตะได้เลย ค่ารถรวมทั้งหมดประหยัดมาก (หรือเช็กตารางแข่งเบสบอลอุ่นเครื่อง Open-sen ช่วงต้น มี.ค. ที่ Es Con Field ด้วย!)',
+        day4Evening: [
+          { id: 'ext-jk-d4-1', time: '16:00', text: 'รับกระเป๋าที่ Toyoko Inn ส่งเพื่อนขึ้น JR ไปสนามบิน', icon: 'luggage' },
+          { id: 'ext-jk-d4-2', time: '16:45', text: 'เรียกแท็กซี่ 2 คันเข้าเช็คอินบ้านพัก Airbnb หลังใหญ่ในซัปโปโร (Susukino / Nakajima Park)', icon: 'home' },
+          { id: 'ext-jk-d4-3', time: '19:00', text: 'กินบุฟเฟต์ปู 3 ชนิด (Nanda / Ebi Kani Gassen) หรือปาร์ตี้สุกี้ยากี้ในบ้านพัก Airbnb', icon: 'utensils' }
+        ],
+        days: [
+          {
+            dayLabel: 'Day 5',
+            date: 'จ. 8 มี.ค. 2027',
+            title: 'Jozankei Onsen Day Trip & Sapporo Hidden Gems',
+            events: [
+              { id: 'ext-jk-2', time: '09:00', text: 'ขึ้นรถตู้เหมาหรือบัส Kappa Liner ไปหุบเขา Jozankei Onsen ถ่ายรูปสะพานแขวนแดง Futami & แช่ออนเซ็น Day-use', icon: 'waves' },
+              { id: 'ext-jk-3', time: '14:30', text: 'กลับเข้าซัปโปโร เก็บตกศาลเจ้าฮอกไกโด (Hokkaido Jingu), ม.ฮอกไกโด & Sapporo Beer Museum', icon: 'landmark' },
+              { id: 'ext-jk-4', time: '19:00', text: 'ดินเนอร์ชิลล์ๆ ในซัปโปโร และช้อปปิ้งเก็บตกดองกี้/ของฝาก', icon: 'shopping-bag' }
+            ]
+          },
+          {
+            dayLabel: 'Day 6',
+            date: 'อ. 9 มี.ค. 2027',
+            title: 'Es Con Field Hokkaido & Airport',
+            events: [
+              { id: 'ext-jk-5', time: '10:00', text: 'เช็คเอาต์ นั่ง JR Rapid Airport 17 นาทีลง Kitahiroshima (ฝากกระเป๋าที่ล็อกเกอร์สถานี) ต่อ Shuttle Bus 5 นาทีเข้า Es Con Field', icon: 'train-front' },
+              { id: 'ext-jk-6', time: '11:00', text: 'เดินถ่ายรูปสนามเบสบอลสุดล้ำ จิบคราฟต์เบียร์ในสนาม & กินมื้อเที่ยง (เช็กตารางแข่งอุ่นเครื่องต้น มี.ค. ด้วย!)', icon: 'wine' },
+              { id: 'ext-jk-7', time: '14:30', text: 'นั่ง JR Rapid Airport จาก Kitahiroshima 20 นาทีถึงสนามบิน New Chitose บินกลับโตเกียว', icon: 'plane-takeoff' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'niseko',
+        rank: 10,
+        name: 'นิเซโกะ ไม่เล่นสกี (Niseko Chalet Airbnb & Mt. Yotei)',
+        shortName: 'นิเซโกะ & ภูเขาไฟโยเทย์',
+        timing: 'before',
+        timingLabel: 'แนะนำก่อนทริป',
+        trainTime: 'บัสสนามบิน 2.5 ชม. / JR 2.25 ชม.',
+        minBudget: 38000,
+        maxBudget: 60000,
+        defaultBudget: 48000,
+        categories: ['before', 'onsen', 'photo', 'group7'],
+        group7Fit: 'ดีมากสำหรับ Chalet Airbnb 7–10 คน (สายหรู)',
+        group7Color: 'emerald',
+        airbnbTip: 'นิเซโกะ/คุตจัง (Kutchan) ขึ้นชื่อเรื่องบ้านพักตากอากาศ Chalet สำหรับ 7–10 คนที่สวยระดับโลก! แต่ต้น มี.ค. ยังเป็นฤดูสกี ควรจองล่วงหน้า 4–6 เดือน',
+        vanOption: 'กลุ่ม 7 คน+ เหมารถตู้รับจากสนามบิน New Chitose ตรงเข้า Chalet นิเซโกะ คุ้มกว่าซื้อตั๋วบัส Resort Liner 7 ที่นั่ง และส่งถึงหน้าบ้านพักเลย',
+        tags: ['Chalet 7 คน+ สวยมาก', 'ฟูจิแห่งฮอกไกโด', 'ฟาร์มนมสด & คาเฟ่'],
+        summary: 'สายถ่ายรูปแลนด์สเคปต้องหลงรัก! พักบ้าน Chalet กลุ่มใหญ่ ชมวิวภูเขาไฟโยเทย์ ชิมชูครีมฟาร์มนมสด Milk Kobo แช่ออนเซ็นกลางป่าหิมะ และนั่งรถไฟสายภูเขาชมวิวเข้าซัปโปโร',
+        trainDetail: 'ขาไป: รถตู้เหมา/บัสตรงจาก New Chitose -> Niseko Hirafu (~2 ชม. 30 นาที) | ขากลับ: รถไฟ JR สายภูเขา Kutchan -> Otaru -> Sapporo (~2 ชม. 15 นาที วิวสวยมาก)',
+        jrAdvice: 'ไม่ต้องซื้อ JR Pass! เหมารถตู้จากสนามบินขาไป และซื้อตั๋ว JR ขาเดียว Kutchan -> Sapporo (~¥2,500)',
+        days: [
+          {
+            dayLabel: 'Day -2',
+            date: 'อ. 2 มี.ค. 2027',
+            title: 'Niseko Arrival & Yotei Onsen',
+            events: [
+              { id: 'ext-ns-1', time: '12:00', text: 'บินถึง CTS ขึ้นรถตู้เหมา/บัสตรงเข้าบ้านพัก Chalet ย่าน Niseko Hirafu / Kutchan', icon: 'bus' },
+              { id: 'ext-ns-2', time: '16:00', text: 'เช็คอิน แช่ออนเซ็นวิวภูเขาไฟโยเทย์ และเดินเล่นกินมื้อเย็นย่าน Hirafu', icon: 'waves' }
+            ]
+          },
+          {
+            dayLabel: 'Day -1',
+            date: 'พ. 3 มี.ค. 2027',
+            title: 'Milk Kobo Dairy Farm & Scenic Train',
+            events: [
+              { id: 'ext-ns-3', time: '10:00', text: 'แวะฟาร์ม Niseko Takahashi Dairy Farm (Milk Kobo) ชิมชูครีม & ถ่ายรูปฉากหลังภูเขาไฟโยเทย์', icon: 'camera' },
+              { id: 'ext-ns-4', time: '14:00', text: 'นั่งกระเช้าชมวิว หรือเดิน Snowshoe ทัวร์สั้นๆ & แช่ออนเซ็นโซน Annupuri', icon: 'snowflake' },
+              { id: 'ext-ns-5', time: 'พฤ. 4', text: 'นั่งรถไฟ JR สายภูเขาจาก Kutchan ผ่านโอตารุเข้าซัปโปโร รอรับเพื่อนที่ Toyoko Inn', icon: 'train-front' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const BASE_BUDGET_ITEMS = [
+      { id: 'flight', label: 'ตั๋วเครื่องบินไป–กลับ (HND ↔ CTS)', amount: 30000, color: 'bg-navy-900' },
+      { id: 'hotel', label: 'โรงแรม Toyoko Inn 3 คืน (หาร 2 คน/ห้อง)', amount: 16500, color: 'bg-ice-600' },
+      { id: 'food', label: 'อาหารและเครื่องดื่ม (4 วัน)', amount: 12000, color: 'bg-amber-500' },
+      { id: 'tour', label: 'ทัวร์รถบัส Biei & Furano (Day 3)', amount: 9000, color: 'bg-emerald-500' },
+      { id: 'transport', label: 'รถไฟ JR และ Subway ในแผนหลัก', amount: 6000, color: 'bg-indigo-500' },
+      { id: 'tickets', label: 'ค่าเข้าสถานที่ & กระเช้า Mt. Moiwa', amount: 3000, color: 'bg-rose-500' }
+    ];
+
+    const PRETRIP_CHECKLIST = [
+      { id: 'pt-1', text: 'จองตั๋วเครื่องบิน HND ↔ CTS (หรือ Open-Jaw กลับ HKD ถ้าเลือกฮาโกดาเตะ)' },
+      { id: 'pt-2', text: 'จอง Toyoko Inn Sapporo Station North Exit (4–7 มี.ค.)' },
+      { id: 'pt-3', text: 'จองบ้านพัก Airbnb สำหรับ 7 คน+ (เช็ก: ห้องน้ำ ≥2 ห้อง, ห่างสถานี ≤500 ม., เช็กอิน 7 มี.ค.)' },
+      { id: 'pt-4', text: 'จอง One-day Bus Tour Biei & Furano สำหรับวันเสาร์ที่ 6 มี.ค.' },
+      { id: 'pt-5', text: 'จองรถตู้เหมาพร้อมคนขับ (9–10 ที่นั่ง) หรือจองที่นั่ง JR ติดกัน 7 คนล่วงหน้า (เปิดจองล่วงหน้า 1 เดือน)' },
+      { id: 'pt-6', text: 'จองทัวร์โรงกลั่น Nikka Yoichi / บัส Kappa Liner / รถรับส่งโรงแรม (ถ้ามี)' },
+      { id: 'pt-7', text: 'เพิ่มบัตร Suica / ICOCA ใน Apple Wallet พร้อมเติมเงินสำรอง (ทุกคนในกลุ่ม)' },
+      { id: 'pt-8', text: 'เตรียมรองเท้ากันลื่น (หรือซื้อแผ่นกันลื่นติดรองเท้าที่ร้านสะดวกซื้อซัปโปโร)' }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE (WITH LOCALSTORAGE PERSISTENCE)
+    // =========================================================================
+
+    const STORAGE_KEY = 'hokkaido_2027_planner_v2';
+
+    let state = {
+      activeTab: 'itinerary',
+      activeDayFilter: 'all',
+      activeScenarioFilter: 'all',
+      selectedScenarioId: null,
+      bothTimingOverride: 'after',
+      extBudgetAmount: 0,
+      groupSize: 7,
+      exchangeRate: 0.23,
+      checkedEvents: {},
+      checkedPreTrip: {}
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('LocalStorage load skipped:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('LocalStorage save skipped:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. HELPER FUNCTIONS
+    // =========================================================================
+
+    function getSelectedScenario() {
+      return SCENARIOS.find(s => s.id === state.selectedScenarioId) || null;
+    }
+
+    function getEffectiveTiming(scenario) {
+      if (!scenario) return null;
+      if (scenario.timing === 'both') return state.bothTimingOverride || 'after';
+      return scenario.timing;
+    }
+
+    function formatJPY(num) {
+      return '¥' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function formatTHB(jpy) {
+      return '฿' + Math.round(jpy * state.exchangeRate).toLocaleString('en-US');
+    }
+
+    function getTotalBudgetJPY() {
+      const baseTotal = BASE_BUDGET_ITEMS.reduce((sum, item) => sum + item.amount, 0);
+      const ext = getSelectedScenario() ? state.extBudgetAmount : 0;
+      return baseTotal + ext;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function getMergedDays() {
+      const scenario = getSelectedScenario();
+      if (!scenario) return BASE_ITINERARY.map(d => ({ ...d, events: [...d.events] }));
+
+      const effectiveTiming = getEffectiveTiming(scenario);
+
+      // Clone base itinerary and cleanly adapt Day 4 evening if extending AFTER March 7
+      const adaptedBase = BASE_ITINERARY.map(d => {
+        if (d.id === 'day4' && effectiveTiming === 'after' && scenario.day4Evening) {
+          const daytimeEvents = d.events.filter(ev => !ev.isFriendOnly && !ev.isSplitPoint);
+          const extEveningEvents = scenario.day4Evening.map(ev => ({ ...ev, isExtensionTransition: true }));
+          return {
+            ...d,
+            title: `Otaru & แยกกลุ่มไป ${scenario.shortName}`,
+            events: [...daytimeEvents, ...extEveningEvents]
+          };
+        }
+        return { ...d, events: [...d.events] };
+      });
+
+      const rawExtDays = (effectiveTiming === 'before' && scenario.beforeDays)
+        ? scenario.beforeDays
+        : scenario.days;
+
+      const extDays = rawExtDays.map(d => ({
+        ...d,
+        id: `${scenario.id}-${effectiveTiming}-${d.dayLabel.replace(/\s+/g, '')}`,
+        type: 'extension',
+        timing: effectiveTiming
+      }));
+
+      if (effectiveTiming === 'before') {
+        return [...extDays, ...adaptedBase];
+      } else {
+        return [...adaptedBase, ...extDays];
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDER FUNCTIONS
+    // =========================================================================
+
+    function renderHeaderSummary() {
+      const scenario = getSelectedScenario();
+      const totalJPY = getTotalBudgetJPY();
+
+      const daysBadge = document.getElementById('summary-days-badge');
+      const groupBadge = document.getElementById('summary-group-badge');
+      const extBadge = document.getElementById('summary-ext-badge');
+      const jpyEl = document.getElementById('summary-budget-jpy');
+      const thbEl = document.getElementById('summary-budget-thb');
+
+      groupBadge.innerHTML = `<i data-lucide="users" class="w-3.5 h-3.5 text-emerald-600"></i><span>${state.groupSize} คน</span>`;
+
+      if (scenario) {
+        daysBadge.innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5 text-ice-600"></i><span>6 วัน 5 คืน</span>`;
+        extBadge.className = 'inline-flex items-center gap-1 font-semibold text-ice-800 bg-ice-100 px-2.5 py-1 rounded-xl border border-ice-200';
+        extBadge.innerHTML = `<i data-lucide="sparkles" class="w-3 h-3 text-ice-600"></i><span>+${scenario.shortName}</span>`;
+      } else {
+        daysBadge.innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5 text-ice-600"></i><span>4 วัน 3 คืน</span>`;
+        extBadge.className = 'inline-flex items-center gap-1 font-medium text-slate-500 px-2 py-1 rounded-xl';
+        extBadge.textContent = 'ยังไม่เลือกเมืองต่อทริป';
+      }
+
+      jpyEl.textContent = formatJPY(totalJPY);
+      thbEl.textContent = `/คน (~${formatTHB(totalJPY)})`;
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById(`tab-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        if (isActive) {
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-navy-900 text-white shadow-sm';
+        } else {
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100 hover:text-navy-900';
+        }
+      });
+
+      lucide.createIcons();
+    }
+
+    // --- TAB 1: ITINERARY ---
+    function renderItinerary() {
+      const mergedDays = getMergedDays();
+      const scenario = getSelectedScenario();
+      const effectiveTiming = getEffectiveTiming(scenario);
+
+      // Extension Banner
+      const extBanner = document.getElementById('itinerary-ext-banner');
+      const toggleBothBtn = document.getElementById('toggle-both-timing-btn');
+      if (scenario) {
+        extBanner.classList.remove('hidden');
+        document.getElementById('itinerary-ext-title').textContent =
+          `${scenario.name} (${effectiveTiming === 'before' ? 'ต่อก่อนทริป 2–4 มี.ค.' : 'ต่อหลังทริป 7–9 มี.ค.'})`;
+        document.getElementById('itinerary-ext-airbnb').textContent = `กลุ่ม ${state.groupSize} คน: ${scenario.group7Fit}`;
+
+        if (scenario.timing === 'both') {
+          toggleBothBtn.classList.remove('hidden');
+          toggleBothBtn.textContent = effectiveTiming === 'after' ? 'สลับไปต่อก่อนทริป (2–4 มี.ค.)' : 'สลับไปต่อหลังทริป (7–9 มี.ค.)';
+        } else {
+          toggleBothBtn.classList.add('hidden');
+        }
+      } else {
+        extBanner.classList.add('hidden');
+      }
+
+      // Ensure activeDayFilter is still valid
+      const validIds = ['all', ...mergedDays.map(d => d.id)];
+      if (!validIds.includes(state.activeDayFilter)) {
+        state.activeDayFilter = 'all';
+      }
+
+      // Render Day Pills
+      const pillsContainer = document.getElementById('day-pills-container');
+      let pillsHtml = `
+        <button onclick="setDayFilter('all')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition border ${
+          state.activeDayFilter === 'all'
+            ? 'bg-ice-600 text-white border-ice-600 shadow-sm'
+            : 'bg-white text-slate-600 border-slate-200 hover:border-ice-300'
+        }">ดูทั้งหมด (${mergedDays.length} วัน)</button>
+      `;
+
+      mergedDays.forEach(day => {
+        const isSelected = state.activeDayFilter === day.id;
+        const isExt = day.type === 'extension';
+        pillsHtml += `
+          <button onclick="setDayFilter('${day.id}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition border flex items-center gap-1.5 ${
+            isSelected
+              ? (isExt ? 'bg-navy-900 text-white border-navy-900 shadow-sm' : 'bg-ice-600 text-white border-ice-600 shadow-sm')
+              : (isExt ? 'bg-ice-50 text-ice-900 border-ice-200 hover:border-ice-400' : 'bg-white text-slate-600 border-slate-200 hover:border-ice-300')
+          }">
+            ${isExt ? '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i>' : ''}
+            <span>${day.dayLabel}</span>
+            <span class="opacity-75 font-normal hidden sm:inline">(${day.date.split(' ')[0]} ${day.date.split(' ')[1]})</span>
+          </button>
+        `;
+      });
+      pillsContainer.innerHTML = pillsHtml;
+
+      // Progress calculation
+      let totalEvents = 0;
+      let doneEvents = 0;
+      mergedDays.forEach(d => {
+        d.events.forEach(ev => {
+          totalEvents++;
+          if (state.checkedEvents[ev.id]) doneEvents++;
+        });
+      });
+      document.getElementById('itinerary-progress-text').textContent = `ทำสำเร็จ ${doneEvents}/${totalEvents} รายการ`;
+
+      // Render Timeline Cards
+      const container = document.getElementById('timeline-container');
+      const daysToShow = state.activeDayFilter === 'all'
+        ? mergedDays
+        : mergedDays.filter(d => d.id === state.activeDayFilter);
+
+      container.innerHTML = daysToShow.map(day => {
+        const isExt = day.type === 'extension';
+        return `
+          <div class="bg-white rounded-2xl border ${isExt ? 'border-ice-300 ring-1 ring-ice-100' : 'border-slate-200/80'} overflow-hidden shadow-sm">
+            <div class="px-5 py-4 ${isExt ? 'bg-gradient-to-r from-ice-50 to-white border-b border-ice-100' : 'bg-slate-50/80 border-b border-slate-100'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-xl text-xs font-bold ${isExt ? 'bg-navy-900 text-white' : 'bg-ice-600 text-white'}">
+                  ${day.dayLabel}
+                </span>
+                <div>
+                  <h3 class="font-bold text-navy-900 text-base">${day.title}</h3>
+                  <p class="text-xs text-slate-500 font-medium">${day.date}</p>
+                </div>
+              </div>
+              ${isExt ? '<span class="self-start sm:self-auto inline-flex items-center gap-1 text-xs font-bold text-ice-800 bg-ice-100 px-2.5 py-1 rounded-lg"><i data-lucide="sparkles" class="w-3 h-3"></i>แผนเที่ยวต่อ (+2 วัน)</span>' : ''}
+            </div>
+            <div class="p-4 sm:p-5 divide-y divide-slate-100">
+              ${day.events.map(ev => {
+                const checked = !!state.checkedEvents[ev.id];
+                const isTransition = !!ev.isExtensionTransition;
+                return `
+                  <label class="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0 cursor-pointer group ${isTransition ? 'bg-ice-50/60 -mx-4 px-4 sm:-mx-5 sm:px-5 rounded-lg' : ''}">
+                    <input
+                      type="checkbox"
+                      ${checked ? 'checked' : ''}
+                      onchange="toggleEventCheck('${ev.id}')"
+                      class="mt-1 w-4 h-4 rounded border-slate-300 text-ice-600 focus:ring-ice-500 cursor-pointer shrink-0"
+                    />
+                    <span class="w-14 sm:w-16 shrink-0 font-display font-bold text-xs sm:text-sm ${checked ? 'text-slate-400 line-through' : (isTransition ? 'text-navy-900' : 'text-ice-700')} pt-0.5">
+                      ${ev.time}
+                    </span>
+                    <div class="flex-1 flex items-start gap-2">
+                      <i data-lucide="${ev.icon || 'circle'}" class="w-4 h-4 mt-0.5 shrink-0 ${checked ? 'text-slate-300' : (isTransition ? 'text-ice-600' : 'text-slate-400 group-hover:text-ice-600')} transition"></i>
+                      <span class="text-sm ${checked ? 'text-slate-400 line-through' : (isTransition ? 'text-navy-900 font-medium' : 'text-slate-700 group-hover:text-navy-900')} leading-relaxed transition">
+                        ${isTransition ? '<span class="inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-ice-200 text-ice-900 mr-1.5 align-middle">ต่อทริป</span>' : ''}${ev.text}
+                      </span>
+                    </div>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setDayFilter(dayId) {
+      state.activeDayFilter = dayId;
+      saveState();
+      renderItinerary();
+      lucide.createIcons();
+    }
+
+    function toggleEventCheck(eventId) {
+      state.checkedEvents[eventId] = !state.checkedEvents[eventId];
+      saveState();
+      renderItinerary();
+      lucide.createIcons();
+    }
+
+    function toggleBothTiming() {
+      state.bothTimingOverride = state.bothTimingOverride === 'after' ? 'before' : 'after';
+      state.activeDayFilter = 'all';
+      saveState();
+      renderAll();
+      showToast(`สลับแผนโทมามุเป็น "${state.bothTimingOverride === 'before' ? 'ก่อนทริป (2–4 มี.ค.)' : 'หลังทริป (7–9 มี.ค.)'}" แล้ว`);
+    }
+
+    function resetTimelineChecks() {
+      state.checkedEvents = {};
+      saveState();
+      renderItinerary();
+      lucide.createIcons();
+      showToast('รีเซ็ตเช็กลิสต์ไทม์ไลน์เรียบร้อย');
+    }
+
+    // --- TAB 2: COMPARE ---
+    function renderComparison() {
+      const container = document.getElementById('comparison-cards-container');
+      container.innerHTML = COMPARISON_DIMENSIONS.map(item => {
+        let badgeClass = 'bg-slate-100 text-slate-700';
+        if (item.winner === 'after') badgeClass = 'bg-ice-100 text-ice-800 border border-ice-200';
+        if (item.winner === 'before') badgeClass = 'bg-amber-100 text-amber-800 border border-amber-200';
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <h4 class="font-bold text-navy-900 text-base">${item.title}</h4>
+              <span class="self-start sm:self-auto px-3 py-1 rounded-xl text-xs font-bold ${badgeClass}">
+                ${item.winnerLabel}
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div class="rounded-xl p-4 ${item.winner === 'before' ? 'bg-amber-50/70 border border-amber-200' : 'bg-slate-50 border border-slate-200/70'}">
+                <div class="text-xs font-bold text-slate-500 mb-1">ต่อก่อนทริป (2–4 มี.ค.)</div>
+                <p class="text-sm text-slate-700 leading-relaxed">${item.before}</p>
+              </div>
+              <div class="rounded-xl p-4 ${item.winner === 'after' ? 'bg-ice-50/70 border border-ice-200' : 'bg-slate-50 border border-slate-200/70'}">
+                <div class="text-xs font-bold text-ice-800 mb-1">ต่อหลังทริป (7–9 มี.ค.)</div>
+                <p class="text-sm text-slate-700 leading-relaxed">${item.after}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- TAB 3: 10 SCENARIOS ---
+    const SCENARIO_FILTERS = [
+      { id: 'all', label: 'ทั้งหมด (10)' },
+      { id: 'group7', label: '★ เหมาะกับกลุ่ม 7 คน+ & Airbnb' },
+      { id: 'after', label: 'แนะนำหลังทริป (7–9 มี.ค.)' },
+      { id: 'before', label: 'แนะนำก่อนทริป (2–4 มี.ค.)' },
+      { id: 'onsen', label: 'สายออนเซ็น' },
+      { id: 'budget', label: 'ประหยัดงบ / ไม่ย้อนทาง' },
+      { id: 'photo', label: 'ถ่ายรูป & เทศกาล' }
+    ];
+
+    function renderScenarios() {
+      const clearBtn = document.getElementById('clear-scenario-btn');
+      if (state.selectedScenarioId) {
+        clearBtn.classList.remove('hidden');
+        clearBtn.classList.add('inline-flex');
+      } else {
+        clearBtn.classList.add('hidden');
+        clearBtn.classList.remove('inline-flex');
+      }
+
+      const filterEl = document.getElementById('scenario-filters');
+      filterEl.innerHTML = SCENARIO_FILTERS.map(f => `
+        <button onclick="setScenarioFilter('${f.id}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition border ${
+          state.activeScenarioFilter === f.id
+            ? 'bg-navy-900 text-white border-navy-900 shadow-sm'
+            : (f.id === 'group7' ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:border-emerald-400' : 'bg-white text-slate-600 border-slate-200 hover:border-ice-300')
+        }">
+          ${f.label}
+        </button>
+      `).join('');
+
+      const list = state.activeScenarioFilter === 'all'
+        ? SCENARIOS
+        : SCENARIOS.filter(s => s.categories.includes(state.activeScenarioFilter));
+
+      const grid = document.getElementById('scenarios-grid');
+      grid.innerHTML = list.map(s => {
+        const isSelected = state.selectedScenarioId === s.id;
+        let timingBadge = 'bg-ice-100 text-ice-800';
+        if (s.timing === 'before') timingBadge = 'bg-amber-100 text-amber-800';
+        if (s.timing === 'both') timingBadge = 'bg-purple-100 text-purple-800';
+
+        let groupBadge = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        if (s.group7Color === 'amber') groupBadge = 'bg-amber-50 text-amber-800 border-amber-200';
+        if (s.group7Color === 'sky') groupBadge = 'bg-sky-50 text-sky-800 border-sky-200';
+
+        return `
+          <div class="bg-white rounded-2xl border ${isSelected ? 'border-ice-500 ring-2 ring-ice-200 shadow-md' : 'border-slate-200/80 shadow-sm hover:shadow-md'} p-5 flex flex-col justify-between gap-4 transition">
+            <div class="space-y-3">
+              <!-- Top Badges -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-navy-900 text-white font-display font-bold text-xs flex items-center justify-center">
+                    #${s.rank}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${timingBadge}">
+                    ${s.timingLabel}
+                  </span>
+                </div>
+                ${isSelected ? '<span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg"><i data-lucide="check" class="w-3.5 h-3.5"></i>เลือกอยู่</span>' : ''}
+              </div>
+
+              <!-- Title & Summary -->
+              <div>
+                <h3 class="font-bold text-navy-900 text-base sm:text-lg leading-snug">${s.name}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${s.summary}</p>
+              </div>
+
+              <!-- Group 7+ & Airbnb Fit Pill -->
+              <div class="rounded-xl border px-3 py-2 text-xs font-semibold flex items-center gap-2 ${groupBadge}">
+                <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                <span>กลุ่ม 7 คน+: ${s.group7Fit}</span>
+              </div>
+
+              <!-- Quick Stats -->
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 flex items-center gap-2">
+                  <i data-lucide="train-front" class="w-4 h-4 text-ice-600 shrink-0"></i>
+                  <span class="font-medium text-slate-700 truncate">${s.trainTime}</span>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 flex items-center gap-2">
+                  <i data-lucide="wallet" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                  <span class="font-display font-bold text-slate-800">+${formatJPY(s.minBudget)}–${(s.maxBudget/1000)}k/คน</span>
+                </div>
+              </div>
+
+              <!-- Highlight Tags -->
+              <div class="flex flex-wrap gap-1.5">
+                ${s.tags.map(t => `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-ice-50 text-ice-800 border border-ice-100">${t}</span>`).join('')}
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100">
+              <button onclick="openScenarioModal('${s.id}')" class="px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span>ดูแผน & Airbnb</span>
+              </button>
+              <button onclick="selectScenario('${s.id}')" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
+                isSelected
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  : 'bg-ice-600 hover:bg-ice-700 text-white shadow-sm'
+              }">
+                <i data-lucide="${isSelected ? 'check-circle' : 'plus-circle'}" class="w-4 h-4"></i>
+                <span>${isSelected ? 'เลือกแผนนี้แล้ว' : 'เลือกแผนนี้'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setScenarioFilter(filterId) {
+      state.activeScenarioFilter = filterId;
+      renderScenarios();
+      lucide.createIcons();
+    }
+
+    function selectScenario(scenarioId) {
+      const scenario = SCENARIOS.find(s => s.id === scenarioId);
+      if (!scenario) return;
+      state.selectedScenarioId = scenario.id;
+      state.extBudgetAmount = scenario.defaultBudget;
+      state.activeDayFilter = 'all';
+      saveState();
+      renderAll();
+      showToast(`เลือกแผน "${scenario.shortName}" แล้ว — อัปเดตไทม์ไลน์ Day 4–6 และงบประมาณเรียบร้อย`);
+    }
+
+    function clearSelectedScenario() {
+      state.selectedScenarioId = null;
+      state.extBudgetAmount = 0;
+      state.activeDayFilter = 'all';
+      saveState();
+      renderAll();
+      showToast('กลับไปใช้แผนหลัก 4 วัน 3 คืนแล้ว');
+    }
+
+    // --- MODAL LOGIC ---
+    function openScenarioModal(scenarioId) {
+      const s = SCENARIOS.find(item => item.id === scenarioId);
+      if (!s) return;
+
+      const modal = document.getElementById('scenario-modal');
+      document.getElementById('modal-badges').innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-lg bg-white/15 text-xs font-bold">เหตุการณ์ที่ ${s.rank}</span>
+        <span class="px-2.5 py-0.5 rounded-lg bg-ice-500/30 text-ice-100 text-xs font-bold">${s.timingLabel}</span>
+        <span class="px-2.5 py-0.5 rounded-lg bg-emerald-400/25 text-emerald-100 text-xs font-bold">กลุ่ม 7 คน+: ${s.group7Fit}</span>
+      `;
+      document.getElementById('modal-title').textContent = s.name;
+      document.getElementById('modal-subtitle').textContent = `งบส่วนเพิ่มโดยประมาณ: ${formatJPY(s.minBudget)} – ${formatJPY(s.maxBudget)}/คน (${formatTHB(s.minBudget)} – ${formatTHB(s.maxBudget)})`;
+
+      const day4EveningHtml = s.day4Evening ? `
+        <div class="rounded-2xl border border-ice-200 overflow-hidden">
+          <div class="bg-ice-50 px-4 py-2.5 border-b border-ice-200 flex items-center justify-between">
+            <span class="font-bold text-navy-900 text-sm">Day 4 (เย็น): จังหวะแยกกลุ่มหลังโอตารุ</span>
+            <span class="text-xs text-ice-800 font-semibold">อา. 7 มี.ค. 2027</span>
+          </div>
+          <div class="p-4 space-y-2.5 bg-white">
+            ${s.day4Evening.map(ev => `
+              <div class="flex items-start gap-3 text-xs sm:text-sm">
+                <span class="w-14 shrink-0 font-display font-bold text-ice-700">${ev.time}</span>
+                <span class="text-slate-700 leading-relaxed">${ev.text}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('modal-body').innerHTML = `
+        <!-- Airbnb & Group 7+ Box -->
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-2">
+          <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+            <i data-lucide="home" class="w-4 h-4 text-emerald-600"></i> คำแนะนำ Airbnb & ที่พักสำหรับกลุ่ม 7 คน+
+          </div>
+          <p class="text-xs sm:text-sm text-emerald-950/90 leading-relaxed">${s.airbnbTip}</p>
+          <div class="pt-2 border-t border-emerald-200/70 text-xs text-emerald-900">
+            <strong>ตัวเลือกเหมารถตู้ (หาร 7 คน):</strong> ${s.vanOption}
+          </div>
+        </div>
+
+        <!-- Train Detail -->
+        <div class="rounded-2xl bg-ice-50 border border-ice-200/80 p-4 space-y-1.5">
+          <div class="text-xs font-bold text-ice-900 flex items-center gap-1.5">
+            <i data-lucide="train-front" class="w-4 h-4 text-ice-600"></i> เส้นทางรถไฟและการเดินทาง
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${s.trainDetail}</p>
+        </div>
+
+        <!-- Step-by-Step -->
+        <div class="space-y-4">
+          <h4 class="font-bold text-navy-900 text-base flex items-center gap-2">
+            <i data-lucide="list-checks" class="w-4 h-4 text-ice-600"></i> แผนการเดินทางแบบ Step-by-Step
+          </h4>
+          ${day4EveningHtml}
+          ${s.days.map(day => `
+            <div class="rounded-2xl border border-slate-200 overflow-hidden">
+              <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                <span class="font-bold text-navy-900 text-sm">${day.dayLabel}: ${day.title}</span>
+                <span class="text-xs text-slate-500">${day.date}</span>
+              </div>
+              <div class="p-4 space-y-2.5">
+                ${day.events.map(ev => `
+                  <div class="flex items-start gap-3 text-xs sm:text-sm">
+                    <span class="w-14 shrink-0 font-display font-bold text-ice-700">${ev.time}</span>
+                    <span class="text-slate-700 leading-relaxed">${ev.text}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- JR Advice -->
+        <div class="rounded-2xl bg-amber-50 border border-amber-200/80 p-4 space-y-1">
+          <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+            <i data-lucide="ticket" class="w-4 h-4 text-amber-700"></i> คำแนะนำตั๋ว JR Pass (Temporary Visitor)
+          </div>
+          <p class="text-xs sm:text-sm text-amber-950/90 leading-relaxed">${s.jrAdvice}</p>
+        </div>
+      `;
+
+      const selectBtn = document.getElementById('modal-select-btn');
+      selectBtn.onclick = () => {
+        selectScenario(s.id);
+        closeScenarioModal();
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closeScenarioModal() {
+      const modal = document.getElementById('scenario-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function closeModalOnBackdrop(event) {
+      if (event.target.id === 'scenario-modal') {
+        closeScenarioModal();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeScenarioModal();
+    });
+
+    // --- TAB 4: BUDGET, JR PASS & CHECKLIST ---
+    function renderBudgetAndPlaybook() {
+      const scenario = getSelectedScenario();
+      const totalJPY = getTotalBudgetJPY();
+      const groupTotalJPY = totalJPY * state.groupSize;
+
+      // Sync inputs
+      const rateInput = document.getElementById('exchange-rate-input');
+      if (document.activeElement !== rateInput) {
+        rateInput.value = state.exchangeRate;
+      }
+      const groupInput = document.getElementById('group-size-input');
+      if (document.activeElement !== groupInput) {
+        groupInput.value = state.groupSize;
+      }
+
+      // Van Split Calculator
+      const vanDaily = 60000;
+      const vanPerPerson = Math.round(vanDaily / Math.max(1, state.groupSize));
+      document.getElementById('van-split-jpy').textContent = `~${formatJPY(vanPerPerson)} / คน / วัน`;
+      document.getElementById('van-split-thb').textContent = `ประมาณ ${formatTHB(vanPerPerson)} / คน (หาร ${state.groupSize} คน)`;
+
+      // Breakdown list
+      const allItems = [...BASE_BUDGET_ITEMS];
+      if (scenario) {
+        allItems.push({
+          id: 'ext',
+          label: `ส่วนต่อขยาย +2 วัน: ${scenario.shortName}`,
+          amount: state.extBudgetAmount,
+          color: 'bg-sky-500'
+        });
+      }
+
+      const breakdownEl = document.getElementById('budget-breakdown-list');
+      breakdownEl.innerHTML = allItems.map(item => {
+        const pct = Math.round((item.amount / totalJPY) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <span class="font-medium text-slate-700">${item.label}</span>
+              <div class="text-right">
+                <span class="font-display font-bold text-navy-900">${formatJPY(item.amount)}</span>
+                <span class="text-xs text-slate-400 ml-1">(${formatTHB(item.amount)})</span>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${item.color} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Extension Slider
+      const sliderBox = document.getElementById('budget-ext-slider-box');
+      if (scenario) {
+        sliderBox.classList.remove('hidden');
+        document.getElementById('budget-ext-name').textContent = `ปรับงบประมาณต่อคน: ${scenario.shortName}`;
+        document.getElementById('budget-ext-value').textContent = `${formatJPY(state.extBudgetAmount)} (${formatTHB(state.extBudgetAmount)})`;
+        const slider = document.getElementById('budget-ext-slider');
+        slider.min = scenario.minBudget;
+        slider.max = scenario.maxBudget;
+        slider.value = state.extBudgetAmount;
+        document.getElementById('budget-ext-min').textContent = formatJPY(scenario.minBudget);
+        document.getElementById('budget-ext-max').textContent = formatJPY(scenario.maxBudget);
+      } else {
+        sliderBox.classList.add('hidden');
+      }
+
+      // Grand Total
+      document.getElementById('budget-total-days-label').textContent = scenario
+        ? `แผนหลัก 4 วัน + ${scenario.shortName} 2 วัน (รวม 6 วัน 5 คืน)`
+        : 'แผนหลัก 4 วัน 3 คืน (ยังไม่ได้รวมส่วนต่อขยาย)';
+      document.getElementById('budget-grand-jpy').textContent = formatJPY(totalJPY);
+      document.getElementById('budget-grand-thb').textContent = `ประมาณ ${formatTHB(totalJPY)} / คน`;
+      document.getElementById('budget-group-label').textContent = `งบประมาณรวมทั้งกลุ่ม (${state.groupSize} คน):`;
+      document.getElementById('budget-group-total').textContent = `${formatJPY(groupTotalJPY)} (~${formatTHB(groupTotalJPY)})`;
+
+      // Smart JR Pass & Van Advisor
+      const jrEl = document.getElementById('jr-advisor-content');
+      if (scenario) {
+        jrEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-ice-50 border border-ice-200 text-ice-950 font-medium">
+            <span class="text-xs font-bold uppercase tracking-wider text-ice-700 block mb-1">คำแนะนำสำหรับแผน: ${scenario.shortName}</span>
+            ${scenario.jrAdvice}
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs leading-relaxed">
+            <strong>ตัวเลือกเหมารถตู้ (${state.groupSize} คน):</strong> ${scenario.vanOption}
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            *หมายเหตุ: Hokkaido Rail Pass 5 วัน ราคา ~¥22,000 จึงมักไม่คุ้มหากเที่ยวข้ามเมืองแค่ 1 เมือง แต่ Area Pass 4 วัน (¥10,000) อย่าง Sapporo–Noboribetsu / Sapporo–Furano คุ้มมากสำหรับนักท่องเที่ยวไทย
+          </p>
+        `;
+      } else {
+        jrEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700">
+            <strong>แผนหลัก 4 วัน (ซัปโปโร + โอตารุ):</strong> ไม่จำเป็นต้องซื้อ JR Pass แตะบัตร <strong>IC Card (Suica / ICOCA / Kitaca)</strong> ประหยัดและสะดวกที่สุด
+          </div>
+          <p class="text-xs text-slate-500">เลือกเมืองต่อทริปในแท็บ "เลือก 10 เมืองต่อทริป" เพื่อให้ระบบวิเคราะห์ความคุ้มค่า JR Area Pass & เหมารถตู้สำหรับ ${state.groupSize} คนอัตโนมัติ</p>
+        `;
+      }
+
+      // Pre-Trip Checklist
+      const ptDone = PRETRIP_CHECKLIST.filter(i => state.checkedPreTrip[i.id]).length;
+      document.getElementById('pretrip-progress').textContent = `${ptDone}/${PRETRIP_CHECKLIST.length}`;
+      document.getElementById('pretrip-checklist-container').innerHTML = PRETRIP_CHECKLIST.map(item => {
+        const checked = !!state.checkedPreTrip[item.id];
+        return `
+          <label class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-slate-50 cursor-pointer transition">
+            <input
+              type="checkbox"
+              ${checked ? 'checked' : ''}
+              onchange="togglePreTripCheck('${item.id}')"
+              class="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0"
+            />
+            <span class="text-xs sm:text-sm ${checked ? 'text-slate-400 line-through' : 'text-slate-700'} leading-snug">
+              ${item.text}
+            </span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function updateGroupSize(val) {
+      const parsed = parseInt(val, 10);
+      if (!isNaN(parsed) && parsed >= 1 && parsed <= 50) {
+        state.groupSize = parsed;
+        saveState();
+        renderHeaderSummary();
+        renderItinerary();
+        renderBudgetAndPlaybook();
+        lucide.createIcons();
+      }
+    }
+
+    function updateExchangeRate(val) {
+      const parsed = parseFloat(val);
+      if (!isNaN(parsed) && parsed > 0) {
+        state.exchangeRate = parsed;
+        saveState();
+        renderHeaderSummary();
+        renderBudgetAndPlaybook();
+      }
+    }
+
+    function updateExtBudgetSlider(val) {
+      state.extBudgetAmount = parseInt(val, 10);
+      saveState();
+      renderHeaderSummary();
+      renderBudgetAndPlaybook();
+    }
+
+    function togglePreTripCheck(id) {
+      state.checkedPreTrip[id] = !state.checkedPreTrip[id];
+      saveState();
+      renderBudgetAndPlaybook();
+    }
+
+    // =========================================================================
+    // 5. EXPORT / SHARE PLAN TO CLIPBOARD
+    // =========================================================================
+
+    function exportPlanToClipboard() {
+      const scenario = getSelectedScenario();
+      const mergedDays = getMergedDays();
+      const totalJPY = getTotalBudgetJPY();
+      const groupTotalJPY = totalJPY * state.groupSize;
+
+      let text = `❄️ HOKKAIDO WINTER TRIP 2027 (กลุ่ม ${state.groupSize} คน) ❄️\n`;
+      text += `ระยะเวลา: ${scenario ? '6 วัน 5 คืน' : '4 วัน 3 คืน (4–7 มี.ค. 2027)'}\n`;
+      if (scenario) {
+        const eff = getEffectiveTiming(scenario);
+        text += `แผนเที่ยวต่อ (+2 วัน): ${scenario.name} (${eff === 'before' ? 'ก่อนทริป 2–4 มี.ค.' : 'หลังทริป 7–9 มี.ค.'})\n`;
+        text += `คำแนะนำ Airbnb 7 คน+: ${scenario.airbnbTip}\n`;
+      }
+      text += `งบประมาณต่อคน: ${formatJPY(totalJPY)} (${formatTHB(totalJPY)} @ ${state.exchangeRate} ฿/¥)\n`;
+      text += `งบประมาณรวม ${state.groupSize} คน: ${formatJPY(groupTotalJPY)} (${formatTHB(groupTotalJPY)})\n`;
+      text += `ที่พักหลัก (4–7 มี.ค.): Toyoko Inn Sapporo Station North Exit\n`;
+      text += `----------------------------------------\n\n`;
+
+      mergedDays.forEach(day => {
+        text += `📅 ${day.dayLabel} (${day.date}) — ${day.title}\n`;
+        day.events.forEach(ev => {
+          text += `  • ${ev.time} : ${ev.text}\n`;
+        });
+        text += `\n`;
+      });
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอกสรุปแผนการเดินทางลงคลิปบอร์ดแล้ว!');
+      } catch (err) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาลองใหม่');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION
+    // =========================================================================
+
+    function renderAll() {
+      renderHeaderSummary();
+      renderItinerary();
+      renderComparison();
+      renderScenarios();
+      renderBudgetAndPlaybook();
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+      switchTab(state.activeTab || 'itinerary');
+    });
+  </script>
+</body>
+</html>
