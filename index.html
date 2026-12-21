@@ -107,7 +107,7 @@
                 Hokkaido Winter Trip 2027
               </h1>
               <p class="text-xs sm:text-sm text-slate-500 font-medium">
-                4–7 มี.ค. 2027 (4 วัน 3 คืน) + แผนเที่ยวต่อ 2 วัน • รองรับกลุ่ม 7 คน+ & Airbnb
+                4–7 มี.ค. 2027 (บินตรง กทม. DMK ↔ CTS • AirAsia X) + แผนเที่ยวต่อ 2 วัน (กลุ่ม 7 คน+ & Airbnb)
               </p>
             </div>
           </div>
@@ -664,16 +664,19 @@
         id: 'day1',
         dayLabel: 'Day 1',
         date: 'พฤ. 4 มี.ค. 2027',
-        title: 'Arrival in Hokkaido — เดินทางถึงซัปโปโร',
+        title: 'Arrival from Bangkok (DMK → CTS) — ถึงเช้า เที่ยวชิลล์รอเพื่อนโตเกียว',
         type: 'base',
         events: [
-          { id: 'd1-1', time: '17:00', text: 'ออกจากที่ทำงาน / เตรียมตัวเดินทาง', icon: 'briefcase' },
-          { id: 'd1-2', time: '18:30', text: 'ถึงสนามบิน Haneda (HND)', icon: 'plane-takeoff' },
-          { id: 'd1-3', time: '20:00', text: 'บินไป New Chitose (ใช้เวลา 1 ชม. 35 นาที)', icon: 'plane' },
-          { id: 'd1-4', time: '21:35', text: 'ถึงสนามบิน New Chitose (CTS)', icon: 'map-pin' },
-          { id: 'd1-5', time: '22:15', text: 'นั่ง JR Rapid Airport เข้าซัปโปโร (37 นาที)', icon: 'train-front' },
-          { id: 'd1-6', time: '23:15', text: 'เช็คอิน Toyoko Inn Sapporo Station North Exit', icon: 'hotel' },
-          { id: 'd1-7', time: '23:30', text: 'หาอะไรกินและพักผ่อน', icon: 'utensils' }
+          { id: 'd1-1', time: '23:00*', text: '(คืน พ. 3 มี.ค.) เช็คอินสนามบินดอนเมือง (DMK) Terminal 1 เคาน์เตอร์ Thai AirAsia X (XJ620)', icon: 'briefcase' },
+          { id: 'd1-2', time: '01:50', text: 'บินตรง DMK → New Chitose (CTS) ใช้เวลา ~6 ชม. 50 นาที (นอนพักบนเครื่อง)', icon: 'plane-takeoff' },
+          { id: 'd1-3', time: '10:40', text: 'ถึงสนามบิน New Chitose (CTS) ผ่าน ตม. และรับกระเป๋า (~45–60 นาที)', icon: 'map-pin' },
+          { id: 'd1-4', time: '11:45', text: 'นั่ง JR Rapid Airport เข้าเมืองซัปโปโร (37 นาที)', icon: 'train-front' },
+          { id: 'd1-5', time: '12:30', text: 'ฝากกระเป๋าที่ Toyoko Inn Sapporo Station North Exit (เช็คอินได้ 16:00 น.)', icon: 'luggage' },
+          { id: 'd1-6', time: '13:00', text: 'มื้อเที่ยงย่านสถานีซัปโปโร (ราเมน / ข้าวหน้าปลาดิบที่ Stellar Place หรือ Daimaru)', icon: 'utensils' },
+          { id: 'd1-7', time: '14:30', text: 'เดินถ่ายรูป Hokkaido University (ม.ฮอกไกโด) ลานหิมะสวยมาก เดินจากโรงแรมแค่ 5–7 นาที', icon: 'camera' },
+          { id: 'd1-8', time: '16:00', text: 'เช็คอิน Toyoko Inn อาบน้ำ–งีบพักร่างเอาแรงจากไฟลต์ดึก', icon: 'hotel' },
+          { id: 'd1-9', time: '18:30', text: 'เดินช้อปปิ้งชิลล์ๆ โซนสถานีซัปโปโร (JR Tower / Stellar Place / Yodobashi) & กินมื้อเย็น', icon: 'shopping-bag' },
+          { id: 'd1-10', time: '23:15', text: 'ต้อนรับเพื่อนที่บินมาจากโตเกียว (Haneda) ที่ Toyoko Inn และพักผ่อนพร้อมลุย Day 2', icon: 'users' }
         ]
       },
       {
@@ -736,9 +739,9 @@
           { id: 'd4-10', time: '14:00', text: 'LeTAO (กินชีสเค้กชื่อดัง)', icon: 'cake' },
           { id: 'd4-11', time: '15:00', text: 'นั่ง JR กลับซัปโปโร (หรือแยกตัวพักค้างคืนที่นี่)', icon: 'train-front', isSplitPoint: true },
           { id: 'd4-12', time: '16:00', text: 'รับกระเป๋าที่โรงแรม Toyoko Inn', icon: 'luggage', isFriendOnly: true },
-          { id: 'd4-13', time: '16:30', text: 'นั่ง JR ไปสนามบิน New Chitose', icon: 'train-front', isFriendOnly: true },
-          { id: 'd4-14', time: '17:30', text: 'ถึงสนามบิน ซื้อของฝากและกินข้าว', icon: 'shopping-bag', isFriendOnly: true },
-          { id: 'd4-15', time: '20:00', text: 'บินกลับ Haneda (ถึง 21:40 น.)', icon: 'plane-takeoff', isFriendOnly: true }
+          { id: 'd4-13', time: '16:30', text: '[เพื่อนจากโตเกียว] นั่ง JR ไปสนามบิน New Chitose', icon: 'train-front', isFriendOnly: true },
+          { id: 'd4-14', time: '17:30', text: '[เพื่อนจากโตเกียว] ถึงสนามบิน ซื้อของฝากและกินข้าว', icon: 'shopping-bag', isFriendOnly: true },
+          { id: 'd4-15', time: '20:00', text: '[เพื่อนจากโตเกียว] บินกลับ Haneda (ถึง 21:40 น.)', icon: 'plane-takeoff', isFriendOnly: true }
         ]
       }
     ];
@@ -822,12 +825,12 @@
           {
             dayLabel: 'Day 6',
             date: 'อ. 9 มี.ค. 2027',
-            title: 'Relaxing Morning & Direct to Airport',
+            title: 'Direct to Airport & Fly Back to Bangkok (XJ621)',
             events: [
-              { id: 'ext-nb-6', time: '09:00', text: 'พักผ่อนสบายๆ เก็บตกช้อปปิ้ง / แช่ออนเซ็นรอบเช้า', icon: 'coffee' },
-              { id: 'ext-nb-7', time: '11:30', text: 'เช็คเอาต์ เดินทางไปสนามบิน New Chitose (JR Rapid Airport 37 นาทีจากซัปโปโร หรือ 60 นาทีจาก Noboribetsu)', icon: 'train-front' },
-              { id: 'ext-nb-8', time: '13:30', text: 'ถึงสนามบิน New Chitose กินราเมนที่ Hokkaido Ramen Dojo & ซื้อของฝาก', icon: 'shopping-bag' },
-              { id: 'ext-nb-9', time: '18:00', text: 'บินกลับโตเกียว (Haneda) โดยสวัสดิภาพ', icon: 'plane-takeoff' }
+              { id: 'ext-nb-6', time: '07:30', text: 'อาหารเช้า & เช็คเอาต์ (ออกเช้าหน่อยเพื่อให้ทันไฟลต์ระหว่างประเทศ 11:55 น.)', icon: 'coffee' },
+              { id: 'ext-nb-7', time: '08:15', text: 'เดินทางไปสนามบิน New Chitose (JR Rapid Airport 37 นาทีจากซัปโปโร หรือ ~60 นาทีจาก Noboribetsu)', icon: 'train-front' },
+              { id: 'ext-nb-8', time: '09:15', text: 'ถึงสนามบิน New Chitose (CTS) อาคารระหว่างประเทศ เช็คอิน AirAsia X & ซื้อของฝาก Duty Free', icon: 'shopping-bag' },
+              { id: 'ext-nb-9', time: '11:55', text: 'บินตรง XJ621 กลับดอนเมือง (DMK) ถึงไทย ~17:50 น. โดยสวัสดิภาพ', icon: 'plane-takeoff' }
             ]
           }
         ]
@@ -871,11 +874,11 @@
           {
             dayLabel: 'Day 6',
             date: 'อ. 9 มี.ค. 2027',
-            title: 'Quiet Otaru Morning & Airport Express',
+            title: 'Direct Airport Express & Fly Back to Bangkok (XJ621)',
             events: [
-              { id: 'ext-oy-5', time: '09:00', text: 'เดินเก็บตกถนน Sakaimachi รอบเช้าแบบคนโล่งๆ ช้อปเครื่องแก้ว & กาแฟ', icon: 'camera' },
-              { id: 'ext-oy-6', time: '13:30', text: 'ขึ้น JR Rapid Airport ต่อเดียวจากสถานี Otaru ตรงสู่สนามบิน New Chitose (75 นาที)', icon: 'train-front' },
-              { id: 'ext-oy-7', time: '18:00', text: 'บินกลับโตเกียว (Haneda)', icon: 'plane-takeoff' }
+              { id: 'ext-oy-5', time: '07:15', text: 'เช็คเอาต์บ้านพัก Airbnb โอตารุ เดิน/แท็กซี่ไปสถานี Otaru', icon: 'luggage' },
+              { id: 'ext-oy-6', time: '07:45', text: 'ขึ้น JR Rapid Airport ต่อเดียวจากสถานี Otaru ตรงสู่สนามบิน New Chitose (75 นาที ถึง ~09:05 น.)', icon: 'train-front' },
+              { id: 'ext-oy-7', time: '11:55', text: 'บินตรง XJ621 กลับดอนเมือง (DMK) ถึงไทย ~17:50 น.', icon: 'plane-takeoff' }
             ]
           }
         ]
@@ -919,11 +922,11 @@
           {
             dayLabel: 'Day 6',
             date: 'อ. 9 มี.ค. 2027',
-            title: 'Asahibashi Bridge & Return',
+            title: 'Early JR to Airport & Fly Back to Bangkok (XJ621)',
             events: [
-              { id: 'ext-ak-5', time: '09:30', text: 'ถ่ายรูปสะพานเหล็ก Asahibashi และแวะคาเฟ่ในเมือง', icon: 'coffee' },
-              { id: 'ext-ak-6', time: '13:00', text: 'นั่ง JR กลับซัปโปโรแล้วต่อ Rapid Airport ไปสนามบิน (เผื่อเวลารวม 2.5 ชม.)', icon: 'train-front' },
-              { id: 'ext-ak-7', time: '18:30', text: 'บินกลับโตเกียว (Haneda)', icon: 'plane-takeoff' }
+              { id: 'ext-ak-5', time: '06:30', text: '⚠️ ไฟลต์ XJ621 ออก 11:55 น.: แนะนำขึ้น JR รอบเช้าสุดจาก Asahikawa (หรือย้ายมานอนซัปโปโร/ชิโตเสะคืนวันจันทร์เพื่อไม่ต้องตื่นเช้ามาก)', icon: 'train-front' },
+              { id: 'ext-ak-6', time: '09:15', text: 'ถึงสนามบิน New Chitose (CTS) อาคารระหว่างประเทศ เช็คอิน & ซื้อของฝาก', icon: 'shopping-bag' },
+              { id: 'ext-ak-7', time: '11:55', text: 'บินตรง XJ621 กลับดอนเมือง (DMK) ถึงไทย ~17:50 น.', icon: 'plane-takeoff' }
             ]
           }
         ]
@@ -1010,11 +1013,11 @@
           {
             dayLabel: 'Day 6',
             date: 'อ. 9 มี.ค. 2027',
-            title: 'Morning Lake View & Direct to Airport',
+            title: 'Direct to Airport & Fly Back to Bangkok (XJ621)',
             events: [
-              { id: 'ext-ty-6', time: '08:30', text: 'ชมแสงเช้าสะท้อนผิวน้ำและยอดเขาโยเทย์ จิบกาแฟริมทะเลสาบ', icon: 'coffee' },
-              { id: 'ext-ty-7', time: '11:30', text: 'นั่ง JR จากสถานี Toya ไป Minami-Chitose ต่อเข้าสนามบิน New Chitose (~1 ชม. 35 นาที)', icon: 'train-front' },
-              { id: 'ext-ty-8', time: '18:00', text: 'บินกลับโตเกียว (Haneda)', icon: 'plane-takeoff' }
+              { id: 'ext-ty-6', time: '07:00', text: 'อาหารเช้า & เช็คเอาต์ (ถ้าเหมารถตู้จากซัปโปโรแบบไป-กลับวันจันทร์ จะนอนซัปโปโรและตื่นสบายกว่า)', icon: 'coffee' },
+              { id: 'ext-ty-7', time: '07:45', text: 'นั่ง JR จากสถานี Toya -> Minami-Chitose ต่อเข้าสนามบิน New Chitose (~1 ชม. 35 นาที ถึง ~09:20 น.)', icon: 'train-front' },
+              { id: 'ext-ty-8', time: '11:55', text: 'บินตรง XJ621 กลับดอนเมือง (DMK) ถึงไทย ~17:50 น.', icon: 'plane-takeoff' }
             ]
           }
         ]
@@ -1059,10 +1062,10 @@
           {
             dayLabel: 'Day 6',
             date: 'อ. 9 มี.ค. 2027',
-            title: 'Yunokawa Onsen & Direct Flight HKD',
+            title: 'Return Flight Note (XJ621 จาก CTS vs Open-Jaw HKD)',
             events: [
-              { id: 'ext-hk-6', time: '09:30', text: 'แวะ Yunokawa Onsen หรือสวนพฤกษศาสตร์ดูลิงแช่ออนเซ็น', icon: 'waves' },
-              { id: 'ext-hk-7', time: '14:00', text: 'นั่งรถบัส/แท็กซี่ 2 คันแค่ 20 นาทีถึงสนามบินฮาโกดาเตะ (HKD) บินตรงกลับ Haneda', icon: 'plane-takeoff' }
+              { id: 'ext-hk-6', time: '09:30', text: '⚠️ หมายเหตุไฟลต์ AirAsia X: XJ621 บินออกจาก CTS 11:55 น. เท่านั้น (ไม่มีบินตรงจาก HKD) — หากใช้ AirAsia X ควรบินในประเทศ HKD→CTS คืนวันจันทร์ หรือเลือกสายการบิน ANA/JAL เพื่อบินกลับ HKD→HND→BKK', icon: 'plane-takeoff' },
+              { id: 'ext-hk-7', time: '14:00', text: '[กรณีจอง Open-Jaw ANA/JAL] แวะ Yunokawa Onsen ช่วงเช้า แล้วไปสนามบิน HKD (20 นาที) บินกลับ กทม. ผ่านโตเกียว', icon: 'waves' }
             ]
           }
         ]
@@ -1149,11 +1152,11 @@
           {
             dayLabel: 'Day 6',
             date: 'อ. 9 มี.ค. 2027',
-            title: 'Forest Buffet & Direct JR to Airport',
+            title: 'Morning Train to Airport & Fly Back to Bangkok (XJ621)',
             events: [
-              { id: 'ext-tm-5', time: '08:30', text: 'บุฟเฟต์เช้าวิวป่าสนที่ห้องอาหาร Nininupuri', icon: 'coffee' },
-              { id: 'ext-tm-6', time: '12:00', text: 'ขึ้นรถรับส่งสถานี Tomamu นั่ง JR ตรงไป Minami-Chitose ต่อเข้าสนามบิน (~70 นาที)', icon: 'train-front' },
-              { id: 'ext-tm-7', time: '18:00', text: 'บินกลับโตเกียว (Haneda)', icon: 'plane-takeoff' }
+              { id: 'ext-tm-5', time: '07:00', text: 'บุฟเฟต์เช้าวิวป่าสนที่ Nininupuri & เช็คเอาต์เร็ว (เพื่อให้ทัน XJ621 11:55 น.)', icon: 'coffee' },
+              { id: 'ext-tm-6', time: '08:00', text: 'ขึ้น JR Ozora รอบเช้าจากสถานี Tomamu -> Minami-Chitose ต่อเข้าสนามบิน (~75 นาที ถึง ~09:20 น.)', icon: 'train-front' },
+              { id: 'ext-tm-7', time: '11:55', text: 'บินตรง XJ621 กลับดอนเมือง (DMK) ถึงไทย ~17:50 น.', icon: 'plane-takeoff' }
             ]
           }
         ],
@@ -1218,11 +1221,11 @@
           {
             dayLabel: 'Day 6',
             date: 'อ. 9 มี.ค. 2027',
-            title: 'Es Con Field Hokkaido & Airport',
+            title: 'Easy Airport Transfer & Fly Back to Bangkok (XJ621)',
             events: [
-              { id: 'ext-jk-5', time: '10:00', text: 'เช็คเอาต์ นั่ง JR Rapid Airport 17 นาทีลง Kitahiroshima (ฝากกระเป๋าที่ล็อกเกอร์สถานี) ต่อ Shuttle Bus 5 นาทีเข้า Es Con Field', icon: 'train-front' },
-              { id: 'ext-jk-6', time: '11:00', text: 'เดินถ่ายรูปสนามเบสบอลสุดล้ำ จิบคราฟต์เบียร์ในสนาม & กินมื้อเที่ยง (เช็กตารางแข่งอุ่นเครื่องต้น มี.ค. ด้วย!)', icon: 'wine' },
-              { id: 'ext-jk-7', time: '14:30', text: 'นั่ง JR Rapid Airport จาก Kitahiroshima 20 นาทีถึงสนามบิน New Chitose บินกลับโตเกียว', icon: 'plane-takeoff' }
+              { id: 'ext-jk-5', time: '08:00', text: 'เช็คเอาต์จาก Airbnb ซัปโปโร นั่ง JR Rapid Airport (37 นาที) ตรงสู่สนามบิน New Chitose', icon: 'train-front' },
+              { id: 'ext-jk-6', time: '09:15', text: 'ถึงสนามบิน New Chitose (CTS) เช็คอิน AirAsia X กินราเมน/ซื้อของฝาก (หมายเหตุ: หากอยากแวะ Es Con Field แนะนำแวะช่วงบ่ายวันจันทร์แทน)', icon: 'shopping-bag' },
+              { id: 'ext-jk-7', time: '11:55', text: 'บินตรง XJ621 กลับดอนเมือง (DMK) ถึงไทย ~17:50 น.', icon: 'plane-takeoff' }
             ]
           }
         ]
@@ -1272,7 +1275,7 @@
     ];
 
     const BASE_BUDGET_ITEMS = [
-      { id: 'flight', label: 'ตั๋วเครื่องบินไป–กลับ (HND ↔ CTS)', amount: 30000, color: 'bg-navy-900' },
+      { id: 'flight', label: 'ตั๋วเครื่องบินไป–กลับ กทม. (DMK ↔ CTS: AirAsia X รวมกระเป๋า)', amount: 91000, color: 'bg-navy-900' },
       { id: 'hotel', label: 'โรงแรม Toyoko Inn 3 คืน (หาร 2 คน/ห้อง)', amount: 16500, color: 'bg-ice-600' },
       { id: 'food', label: 'อาหารและเครื่องดื่ม (4 วัน)', amount: 12000, color: 'bg-amber-500' },
       { id: 'tour', label: 'ทัวร์รถบัส Biei & Furano (Day 3)', amount: 9000, color: 'bg-emerald-500' },
@@ -1281,7 +1284,7 @@
     ];
 
     const PRETRIP_CHECKLIST = [
-      { id: 'pt-1', text: 'จองตั๋วเครื่องบิน HND ↔ CTS (หรือ Open-Jaw กลับ HKD ถ้าเลือกฮาโกดาเตะ)' },
+      { id: 'pt-1', text: 'จองตั๋วเครื่องบินบินตรง Thai AirAsia X (DMK ↔ CTS: XJ620 / XJ621) พร้อมซื้อน้ำหนักกระเป๋า' },
       { id: 'pt-2', text: 'จอง Toyoko Inn Sapporo Station North Exit (4–7 มี.ค.)' },
       { id: 'pt-3', text: 'จองบ้านพัก Airbnb สำหรับ 7 คน+ (เช็ก: ห้องน้ำ ≥2 ห้อง, ห่างสถานี ≤500 ม., เช็กอิน 7 มี.ค.)' },
       { id: 'pt-4', text: 'จอง One-day Bus Tour Biei & Furano สำหรับวันเสาร์ที่ 6 มี.ค.' },
