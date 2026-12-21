@@ -665,6 +665,28 @@
     </div>
   </div>
 
+  <!-- ==================== PHOTO LIGHTBOX MODAL ==================== -->
+  <div id="photo-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/85 backdrop-blur-sm" onclick="closePhotoLightbox()">
+    <div class="relative max-w-4xl w-full bg-navy-900 rounded-3xl overflow-hidden shadow-2xl border border-white/10 animate-fade-up" onclick="event.stopPropagation()">
+      <button onclick="closePhotoLightbox()" class="absolute top-3 right-3 z-10 p-2 rounded-full bg-black/50 hover:bg-black/75 text-white transition" aria-label="ปิดรูปภาพ">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="bg-black flex items-center justify-center max-h-[72vh] overflow-hidden">
+        <img id="lightbox-img" src="" alt="" referrerpolicy="no-referrer" class="max-h-[72vh] w-auto max-w-full object-contain" />
+      </div>
+      <div class="px-5 py-4 bg-navy-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h4 id="lightbox-title" class="font-bold text-base sm:text-lg leading-snug"></h4>
+          <p id="lightbox-subtitle" class="text-xs text-slate-300 mt-0.5"></p>
+        </div>
+        <a id="lightbox-map-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ice-600 hover:bg-ice-500 text-white text-xs font-semibold transition shrink-0">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+          <span>เปิดใน Google Maps</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-navy-900 text-white text-sm font-medium shadow-xl border border-white/10">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -676,6 +698,299 @@
     // =========================================================================
     // 1. STATIC DATA DEFINITIONS
     // =========================================================================
+
+    const REFERENCE_PHOTOS = {
+      day1: [
+        {
+          title: 'สนามบิน New Chitose (CTS)',
+          subtitle: 'จุดเริ่มต้นทริปฮอกไกโด • ต่อ JR Rapid Airport 37 นาทีเข้าซัปโปโร',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Shinchitose.aierial_shoot.jpg/960px-Shinchitose.aierial_shoot.jpg',
+          mapQuery: 'New Chitose Airport Hokkaido'
+        },
+        {
+          title: 'มหาวิทยาลัยฮอกไกโด (หน้าหนาว)',
+          subtitle: 'เดินจาก Toyoko Inn แค่ 5–7 นาที • ลานหิมะและแนวต้นไม้สวยมาก',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Sapporo_Campus_of_Hokkaido_University_in_winter.jpg/960px-Sapporo_Campus_of_Hokkaido_University_in_winter.jpg',
+          mapQuery: 'Hokkaido University Sapporo'
+        }
+      ],
+      day2: [
+        {
+          title: 'ตลาดปลานิโจ (Nijo Market)',
+          subtitle: 'อาหารทะเลสด ปูยักษ์ ข้าวหน้าไข่หอยเม่นยามเช้า',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Nijo_fish_Market_2014.jpg/960px-Nijo_fish_Market_2014.jpg',
+          mapQuery: 'Nijo Market Sapporo'
+        },
+        {
+          title: 'Sapporo TV Tower & สวนโอโดริ',
+          subtitle: 'แลนด์มาร์กใจกลางซัปโปโร ถ่ายรูปสวยทุกมุม',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Sapporo-TV-Tower-2025.jpg/960px-Sapporo-TV-Tower-2025.jpg',
+          mapQuery: 'Sapporo TV Tower'
+        },
+        {
+          title: 'หอนาฬิกาซัปโปโร (Clock Tower)',
+          subtitle: 'อาคารไม้ประวัติศาสตร์คู่เมืองซัปโปโร',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Sapporo-Clock-Tower-2018.jpg/960px-Sapporo-Clock-Tower-2018.jpg',
+          mapQuery: 'Sapporo Clock Tower'
+        },
+        {
+          title: 'ซุปแกงกะหรี่ฮอกไกโด (Soup Curry)',
+          subtitle: 'เมนูมื้อเที่ยงห้ามพลาดของซัปโปโร',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/%E3%82%B9%E3%83%BC%E3%83%97%E3%82%AB%E3%83%AC%E3%83%BC_Soup_Curry.jpg/960px-%E3%82%B9%E3%83%BC%E3%83%97%E3%82%AB%E3%83%AC%E3%83%BC_Soup_Curry.jpg',
+          mapQuery: 'Soup Curry Garaku Sapporo'
+        },
+        {
+          title: 'Shiroi Koibito Park',
+          subtitle: 'โรงงานช็อกโกแลตสไตล์ยุโรปสุดโรแมนติกกลางหิมะ',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Shiroi_Koibito_Park_20260703o.jpg/960px-Shiroi_Koibito_Park_20260703o.jpg',
+          mapQuery: 'Shiroi Koibito Park Sapporo'
+        },
+        {
+          title: 'ภูเขาโมอิวะ (Mt. Moiwa)',
+          subtitle: 'ขึ้นกระเช้าชมวิวพระอาทิตย์ตกและวิวกลางคืนซัปโปโร',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Moiwa_Mountain_in_Sapporo_in_2009.jpg/960px-Moiwa_Mountain_in_Sapporo_in_2009.jpg',
+          mapQuery: 'Mt. Moiwa Ropeway Sapporo'
+        },
+        {
+          title: 'เจงกิสข่าน (Jingisukan)',
+          subtitle: 'เนื้อแกะย่างกระทะร้อนมื้อเย็นขึ้นชื่อฮอกไกโด',
+          url: 'https://upload.wikimedia.org/wikipedia/commons/b/bc/Jingisukan_japanese_mutton_barbecue.jpg',
+          mapQuery: 'Daruma Jingisukan Susukino'
+        },
+        {
+          title: 'ย่านซูซูกิโนะ (Susukino)',
+          subtitle: 'ป้ายไฟ Nikka และย่านช้อปปิ้ง-ร้านอาหารยามค่ำคืน',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Spectaculars_of_Susukino-Sapporo.jpg/960px-Spectaculars_of_Susukino-Sapporo.jpg',
+          mapQuery: 'Susukino Crossing Sapporo'
+        }
+      ],
+      day3: [
+        {
+          title: 'เนินเขาบิเอะ (Biei / Shikisai-no-Oka)',
+          subtitle: 'ทุ่งหิมะกว้างสุดสายตาในทัวร์บิเอะ–ฟุราโนะ',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/%E5%9B%9B%E5%AD%A3%E5%BD%A9%E3%81%AE%E4%B8%98-01.JPG/960px-%E5%9B%9B%E5%AD%A3%E5%BD%A9%E3%81%AE%E4%B8%98-01.JPG',
+          mapQuery: 'Shikisai-no-Oka Biei'
+        },
+        {
+          title: 'น้ำตกหนวดขาว (Shirahige Waterfall)',
+          subtitle: 'น้ำตกสีฟ้าเทอร์ควอยซ์ไหลลงสู่แม่น้ำบิเอะกลางหิมะ',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Shirahige-no-taki_Shirogane_Onsen_Biei_Hokkaido_Japan01s3.jpg/960px-Shirahige-no-taki_Shirogane_Onsen_Biei_Hokkaido_Japan01s3.jpg',
+          mapQuery: 'Shirahige Waterfall Biei'
+        },
+        {
+          title: 'บ่อน้ำสีฟ้า (Shirogane Blue Pond)',
+          subtitle: 'ไฮไลต์เปิดไฟประดับยามค่ำเวลา 18:00 น.',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Biei_Blue-pond.jpg/960px-Biei_Blue-pond.jpg',
+          mapQuery: 'Shirogane Blue Pond Biei'
+        },
+        {
+          title: 'แม่น้ำสีฟ้าและป่าหิมะบิเอะ',
+          subtitle: 'บรรยากาศฤดูหนาวบิเอะ–ฟุราโนะ',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Blueriver_And_Snow_%28140710817%29.jpeg/960px-Blueriver_And_Snow_%28140710817%29.jpeg',
+          mapQuery: 'Ningle Terrace Furano'
+        }
+      ],
+      day4: [
+        {
+          title: 'คลองโอตารุ (Otaru Canal)',
+          subtitle: 'โกดังหินโบราณริมคลอง จุดถ่ายรูปห้ามพลาดของโอตารุ',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Otaru_Hokkaido_Japan.jpg/960px-Otaru_Hokkaido_Japan.jpg',
+          mapQuery: 'Otaru Canal Hokkaido'
+        },
+        {
+          title: 'พิพิธภัณฑ์กล่องดนตรี (Otaru Music Box Museum)',
+          subtitle: 'หอนาฬิกาไอน้ำและอาคารอิฐโบราณปลายถนน Sakaimachi',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Otaru-orgel-do%2CMusical_box_museum%2C%E5%B0%8F%E6%A8%BD%E3%82%AA%E3%83%AB%E3%82%B4%E3%83%BC%E3%83%AB%E5%A0%826180194.JPG/960px-Otaru-orgel-do%2CMusical_box_museum%2C%E5%B0%8F%E6%A8%BD%E3%82%AA%E3%83%AB%E3%82%B4%E3%83%BC%E3%83%AB%E5%A0%826180194.JPG',
+          mapQuery: 'Otaru Music Box Museum'
+        }
+      ],
+      noboribetsu: [
+        {
+          title: 'หุบเขานรก โนโบริเบ็ตสึ (Jigokudani)',
+          subtitle: 'บ่อน้ำพุร้อนกำมะถันกลางหิมะและควันไอน้ำสุดอลังการ',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Noboribetsu_hot_spring_jigokudani.JPG/960px-Noboribetsu_hot_spring_jigokudani.JPG',
+          mapQuery: 'Noboribetsu Jigokudani Hell Valley'
+        }
+      ],
+      'otaru-yoichi': [
+        {
+          title: 'โรงกลั่นวิสกี้ Nikka Yoichi Distillery',
+          subtitle: 'นั่ง JR จากโอตารุแค่ 25 นาที • อาคารหินยุโรปและชิมวิสกี้',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/130823Nikka_Wisky_Yoichi_Distillery_Hokkaido_Japan02s3.jpg/960px-130823Nikka_Wisky_Yoichi_Distillery_Hokkaido_Japan02s3.jpg',
+          mapQuery: 'Nikka Whisky Yoichi Distillery'
+        },
+        {
+          title: 'คลองโอตารุยามเย็น–ค่ำ',
+          subtitle: 'พัก Airbnb โอตารุเก็บแสง Blue Hour แบบไม่ต้องรีบกลับ',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Otaru_Hokkaido_Japan.jpg/960px-Otaru_Hokkaido_Japan.jpg',
+          mapQuery: 'Otaru Canal Hokkaido'
+        }
+      ],
+      asahikawa: [
+        {
+          title: 'สวนสัตว์อาซาฮิยามะ (Asahiyama Zoo)',
+          subtitle: 'ไฮไลต์พาเหรดเพนกวินเดินบนหิมะรอบ 11:00 น.',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Asahiyama_zoo_entrance.jpg/960px-Asahiyama_zoo_entrance.jpg',
+          mapQuery: 'Asahiyama Zoo Asahikawa'
+        }
+      ],
+      sounkyo: [
+        {
+          title: 'หุบเขาออนเซ็นโซอุนเคียว (Sounkyo Onsen)',
+          subtitle: 'หน้าผาหินสูงและเทศกาลน้ำตกน้ำแข็ง (วันสุดท้าย 7 มี.ค.)',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Sounkyo_Promenade.JPG/960px-Sounkyo_Promenade.JPG',
+          mapQuery: 'Sounkyo Onsen Hokkaido'
+        }
+      ],
+      toya: [
+        {
+          title: 'ทะเลสาบโทยะ (Lake Toya)',
+          subtitle: 'ทะเลสาบปล่องภูเขาไฟและออนเซ็นวิวเกาะกลางน้ำ',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/130922_Lake_Toya_Toyako_Hokkaido_Japan03s3.jpg/960px-130922_Lake_Toya_Toyako_Hokkaido_Japan03s3.jpg',
+          mapQuery: 'Lake Toya Onsen Hokkaido'
+        }
+      ],
+      hakodate: [
+        {
+          title: 'โกดังอิฐแดงคาเนโมริ (Kanemori Red Brick)',
+          subtitle: 'เมืองท่าสไตล์ยุโรปริมอ่าวฮาโกดาเตะ',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Kanemori_Red_Brick_Warehouse_Hakodate_Hokkaido_pref_Japan01n.jpg/960px-Kanemori_Red_Brick_Warehouse_Hakodate_Hokkaido_pref_Japan01n.jpg',
+          mapQuery: 'Kanemori Red Brick Warehouse Hakodate'
+        },
+        {
+          title: 'ป้อมดาวห้าแฉก โกเรียวคาคุ (Goryokaku)',
+          subtitle: 'จุดชมวิวหอคอยรูปดาว 5 แฉกกลางหิมะ',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Hakodate_Goryokaku_Panorama_1.JPG/960px-Hakodate_Goryokaku_Panorama_1.JPG',
+          mapQuery: 'Goryokaku Tower Hakodate'
+        },
+        {
+          title: 'ภูเขาฮาโกดาเตะ (Mount Hakodate)',
+          subtitle: '1 ใน 3 วิวกลางคืนที่สวยที่สุดของญี่ปุ่น',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Wide_view_of_Mount_Hakodate_from_Mashu-Maru.jpg/960px-Wide_view_of_Mount_Hakodate_from_Mashu-Maru.jpg',
+          mapQuery: 'Mount Hakodate Ropeway'
+        }
+      ],
+      shikotsu: [
+        {
+          title: 'ทะเลสาบชิโคสึ (Lake Shikotsu)',
+          subtitle: 'ทะเลสาบน้ำใสที่สุดในญี่ปุ่น ห่างสนามบินแค่ 55 นาที',
+          url: 'https://upload.wikimedia.org/wikipedia/commons/4/40/Tappukoppu.jpg',
+          mapQuery: 'Lake Shikotsu Onsen Hokkaido'
+        }
+      ],
+      tomamu: [
+        {
+          title: 'Hoshino Resorts Tomamu',
+          subtitle: 'รีสอร์ตครบวงจรกลางป่าสน + Ice Village & Frost Tree Terrace',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/%E6%98%9F%E9%87%8E%E3%83%AA%E3%82%BE%E3%83%BC%E3%83%88_%E3%83%88%E3%83%9E%E3%83%A0_%E3%82%B6%E3%83%BB%E3%82%BF%E3%83%AF%E3%83%BC_-_flickr_14793673407_4d61722e33_o.jpg/960px-%E6%98%9F%E9%87%8E%E3%83%AA%E3%82%BE%E3%83%BC%E3%83%88_%E3%83%88%E3%83%9E%E3%83%A0_%E3%82%B6%E3%83%BB%E3%82%BF%E3%83%AF%E3%83%BC_-_flickr_14793673407_4d61722e33_o.jpg',
+          mapQuery: 'Hoshino Resorts Tomamu'
+        }
+      ],
+      'jozankei-kitahiroshima': [
+        {
+          title: 'หุบเขาออนเซ็นโจซังเค (Jozankei Onsen)',
+          subtitle: 'ออนเซ็นกลางหุบเขาหิมะ ห่างซัปโปโรแค่ 60 นาที',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Jozankei_Onsen%2C_Sapporo%2C_Hokkaido_Prefecture%3B_January_2018_%2802%29.jpg/960px-Jozankei_Onsen%2C_Sapporo%2C_Hokkaido_Prefecture%3B_January_2018_%2802%29.jpg',
+          mapQuery: 'Jozankei Onsen Sapporo'
+        },
+        {
+          title: 'Es Con Field Hokkaido',
+          subtitle: 'สนามเบสบอลหลังคาเปิด-ปิดสุดล้ำ ห่างซัปโปโรแค่ 17 นาที',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/%E3%82%A8%E3%82%B9%E3%82%B3%E3%83%B3%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E3%83%89%E5%8C%97%E6%B5%B7%E9%81%93.jpg/960px-%E3%82%A8%E3%82%B9%E3%82%B3%E3%83%B3%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E3%83%89%E5%8C%97%E6%B5%B7%E9%81%93.jpg',
+          mapQuery: 'ES CON FIELD HOKKAIDO'
+        }
+      ],
+      niseko: [
+        {
+          title: 'ภูเขาไฟโยเทย์ จากนิเซโกะ (Mt. Yotei)',
+          subtitle: 'ฟูจิแห่งฮอกไกโด • วิวระดับโลกจากย่าน Hirafu & ฟาร์ม Milk Kobo',
+          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Yotei-zan-from-hirafu.jpg/960px-Yotei-zan-from-hirafu.jpg',
+          mapQuery: 'Niseko Takahashi Dairy Farm Milk Kobo'
+        }
+      ]
+    };
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function openPhotoLightbox(url, title, subtitle, mapQuery) {
+      const box = document.getElementById('photo-lightbox');
+      const img = document.getElementById('lightbox-img');
+      const titleEl = document.getElementById('lightbox-title');
+      const subEl = document.getElementById('lightbox-subtitle');
+      const mapEl = document.getElementById('lightbox-map-link');
+
+      img.src = url;
+      img.alt = title || '';
+      titleEl.textContent = title || '';
+      subEl.textContent = subtitle || '';
+      if (mapQuery) {
+        mapEl.href = buildMapsUrl(mapQuery);
+        mapEl.classList.remove('hidden');
+        mapEl.classList.add('inline-flex');
+      } else {
+        mapEl.classList.add('hidden');
+        mapEl.classList.remove('inline-flex');
+      }
+
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closePhotoLightbox() {
+      const box = document.getElementById('photo-lightbox');
+      if (!box) return;
+      box.classList.add('hidden');
+      box.classList.remove('flex');
+      const modal = document.getElementById('scenario-modal');
+      if (!modal || modal.classList.contains('hidden')) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    function renderPhotoStripHtml(photos, heading) {
+      if (!photos || photos.length === 0) return '';
+      return `
+        <div class="px-4 sm:px-5 pt-4 pb-1">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600">
+              <i data-lucide="images" class="w-3.5 h-3.5 text-ice-600"></i>
+              <span>${heading || 'รูปอ้างอิงสถานที่จริง (กดที่รูปเพื่อขยาย)'}</span>
+            </span>
+            <span class="text-[11px] text-slate-400">${photos.length} รูป</span>
+          </div>
+          <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+            ${photos.map(p => `
+              <button
+                type="button"
+                onclick="openPhotoLightbox('${escapeAttr(p.url)}', '${escapeAttr(p.title)}', '${escapeAttr(p.subtitle)}', '${escapeAttr(p.mapQuery || '')}')"
+                class="group relative shrink-0 w-52 sm:w-60 aspect-[16/10] rounded-xl overflow-hidden bg-slate-200 border border-slate-200/80 shadow-sm text-left focus:outline-none focus:ring-2 focus:ring-ice-500"
+              >
+                <img
+                  src="${p.url}"
+                  alt="${escapeAttr(p.title)}"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  onerror="this.style.display='none'; this.parentElement.classList.add('bg-gradient-to-br','from-navy-800','to-ice-900');"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent"></div>
+                <div class="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/45 text-white flex items-center justify-center opacity-80 group-hover:opacity-100 transition">
+                  <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                </div>
+                <div class="absolute bottom-2 left-2.5 right-2.5 text-white">
+                  <div class="font-bold text-xs leading-tight line-clamp-1">${p.title}</div>
+                  <div class="text-[10px] text-slate-200/90 line-clamp-1 mt-0.5">${p.subtitle}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
 
     const BASE_ITINERARY = [
       {
@@ -3198,6 +3513,9 @@
         const isExt = day.type === 'extension';
         const hasScenarioTransit = isExt && !!day.scenarioTransit;
         const showScenarioTransit = hasScenarioTransit && (state.showTransitDetails || !!state.expandedEvents[day.id]);
+        const dayPhotos = isExt
+          ? (scenario && (day.dayLabel === 'Day 5' || day.dayLabel === 'Day -2') ? (REFERENCE_PHOTOS[scenario.id] || []) : [])
+          : (REFERENCE_PHOTOS[day.id] || []);
         return `
           <div class="bg-white rounded-2xl border ${isExt ? 'border-ice-300 ring-1 ring-ice-100' : 'border-slate-200/80'} overflow-hidden shadow-sm">
             <div class="px-5 py-4 ${isExt ? 'bg-gradient-to-r from-ice-50 to-white border-b border-ice-100' : 'bg-slate-50/80 border-b border-slate-100'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -3224,6 +3542,8 @@
                 ${isExt ? '<span class="inline-flex items-center gap-1 text-xs font-bold text-ice-800 bg-ice-100 px-2.5 py-1 rounded-lg"><i data-lucide="sparkles" class="w-3 h-3"></i>แผนเที่ยวต่อ (+2 วัน)</span>' : ''}
               </div>
             </div>
+
+            ${renderPhotoStripHtml(dayPhotos)}
 
             ${showScenarioTransit ? `
               <div class="px-4 sm:px-5 pt-3">
@@ -3429,66 +3749,101 @@
         if (s.group7Color === 'amber') groupBadge = 'bg-amber-50 text-amber-800 border-amber-200';
         if (s.group7Color === 'sky') groupBadge = 'bg-sky-50 text-sky-800 border-sky-200';
 
+        const coverPhoto = (REFERENCE_PHOTOS[s.id] && REFERENCE_PHOTOS[s.id][0]) || null;
+
         return `
-          <div class="bg-white rounded-2xl border ${isSelected ? 'border-ice-500 ring-2 ring-ice-200 shadow-md' : 'border-slate-200/80 shadow-sm hover:shadow-md'} p-5 flex flex-col justify-between gap-4 transition">
-            <div class="space-y-3">
-              <!-- Top Badges -->
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-7 h-7 rounded-lg bg-navy-900 text-white font-display font-bold text-xs flex items-center justify-center">
+          <div class="bg-white rounded-2xl border ${isSelected ? 'border-ice-500 ring-2 ring-ice-200 shadow-md' : 'border-slate-200/80 shadow-sm hover:shadow-md'} overflow-hidden flex flex-col justify-between transition">
+            ${coverPhoto ? `
+              <button
+                type="button"
+                onclick="openPhotoLightbox('${escapeAttr(coverPhoto.url)}', '${escapeAttr(coverPhoto.title)}', '${escapeAttr(coverPhoto.subtitle)}', '${escapeAttr(coverPhoto.mapQuery || '')}')"
+                class="group relative w-full h-44 bg-slate-200 overflow-hidden text-left focus:outline-none"
+              >
+                <img
+                  src="${coverPhoto.url}"
+                  alt="${escapeAttr(coverPhoto.title)}"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  onerror="this.style.display='none'; this.parentElement.classList.add('bg-gradient-to-br','from-navy-800','to-ice-900');"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-navy-950/15 to-transparent"></div>
+                <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+                  <span class="w-7 h-7 rounded-lg bg-navy-900/90 text-white font-display font-bold text-xs flex items-center justify-center shadow-sm">
                     #${s.rank}
                   </span>
-                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${timingBadge}">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold shadow-sm ${timingBadge}">
                     ${s.timingLabel}
                   </span>
                 </div>
-                ${isSelected ? '<span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg"><i data-lucide="check" class="w-3.5 h-3.5"></i>เลือกอยู่</span>' : ''}
-              </div>
-
-              <!-- Title & Summary -->
-              <div>
-                <h3 class="font-bold text-navy-900 text-base sm:text-lg leading-snug">${s.name}</h3>
-                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${s.summary}</p>
-              </div>
-
-              <!-- Group 7+ & Airbnb Fit Pill -->
-              <div class="rounded-xl border px-3 py-2 text-xs font-semibold flex items-center gap-2 ${groupBadge}">
-                <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
-                <span>กลุ่ม 7 คน+: ${s.group7Fit}</span>
-              </div>
-
-              <!-- Quick Stats -->
-              <div class="grid grid-cols-2 gap-2 text-xs">
-                <div class="bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 flex items-center gap-2">
-                  <i data-lucide="train-front" class="w-4 h-4 text-ice-600 shrink-0"></i>
-                  <span class="font-medium text-slate-700 truncate">${s.trainTime}</span>
+                ${isSelected ? '<span class="absolute top-3 right-3 inline-flex items-center gap-1 text-xs font-bold text-white bg-emerald-600 px-2.5 py-0.5 rounded-lg shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i>เลือกอยู่</span>' : ''}
+                <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2 text-white">
+                  <span class="text-xs font-semibold drop-shadow-sm line-clamp-1">📸 ${coverPhoto.title}</span>
+                  <span class="text-[10px] bg-black/45 px-2 py-0.5 rounded-md shrink-0">กดขยาย</span>
                 </div>
-                <div class="bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 flex items-center gap-2">
-                  <i data-lucide="wallet" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                  <span class="font-display font-bold text-slate-800">+${formatJPY(s.minBudget)}–${(s.maxBudget/1000)}k/คน</span>
+              </button>
+            ` : ''}
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                ${!coverPhoto ? `
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-7 h-7 rounded-lg bg-navy-900 text-white font-display font-bold text-xs flex items-center justify-center">
+                        #${s.rank}
+                      </span>
+                      <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${timingBadge}">
+                        ${s.timingLabel}
+                      </span>
+                    </div>
+                    ${isSelected ? '<span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg"><i data-lucide="check" class="w-3.5 h-3.5"></i>เลือกอยู่</span>' : ''}
+                  </div>
+                ` : ''}
+
+                <!-- Title & Summary -->
+                <div>
+                  <h3 class="font-bold text-navy-900 text-base sm:text-lg leading-snug">${s.name}</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${s.summary}</p>
+                </div>
+
+                <!-- Group 7+ & Airbnb Fit Pill -->
+                <div class="rounded-xl border px-3 py-2 text-xs font-semibold flex items-center gap-2 ${groupBadge}">
+                  <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                  <span>กลุ่ม 7 คน+: ${s.group7Fit}</span>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 flex items-center gap-2">
+                    <i data-lucide="train-front" class="w-4 h-4 text-ice-600 shrink-0"></i>
+                    <span class="font-medium text-slate-700 truncate">${s.trainTime}</span>
+                  </div>
+                  <div class="bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 flex items-center gap-2">
+                    <i data-lucide="wallet" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                    <span class="font-display font-bold text-slate-800">+${formatJPY(s.minBudget)}–${(s.maxBudget/1000)}k/คน</span>
+                  </div>
+                </div>
+
+                <!-- Highlight Tags -->
+                <div class="flex flex-wrap gap-1.5">
+                  ${s.tags.map(t => `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-ice-50 text-ice-800 border border-ice-100">${t}</span>`).join('')}
                 </div>
               </div>
 
-              <!-- Highlight Tags -->
-              <div class="flex flex-wrap gap-1.5">
-                ${s.tags.map(t => `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-ice-50 text-ice-800 border border-ice-100">${t}</span>`).join('')}
+              <!-- Action Buttons -->
+              <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100">
+                <button onclick="openScenarioModal('${s.id}')" class="px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                  <span>ดูแผน & Airbnb</span>
+                </button>
+                <button onclick="selectScenario('${s.id}')" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
+                  isSelected
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    : 'bg-ice-600 hover:bg-ice-700 text-white shadow-sm'
+                }">
+                  <i data-lucide="${isSelected ? 'check-circle' : 'plus-circle'}" class="w-4 h-4"></i>
+                  <span>${isSelected ? 'เลือกแผนนี้แล้ว' : 'เลือกแผนนี้'}</span>
+                </button>
               </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100">
-              <button onclick="openScenarioModal('${s.id}')" class="px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
-                <i data-lucide="eye" class="w-4 h-4"></i>
-                <span>ดูแผน & Airbnb</span>
-              </button>
-              <button onclick="selectScenario('${s.id}')" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
-                isSelected
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                  : 'bg-ice-600 hover:bg-ice-700 text-white shadow-sm'
-              }">
-                <i data-lucide="${isSelected ? 'check-circle' : 'plus-circle'}" class="w-4 h-4"></i>
-                <span>${isSelected ? 'เลือกแผนนี้แล้ว' : 'เลือกแผนนี้'}</span>
-              </button>
             </div>
           </div>
         `;
@@ -3583,7 +3938,15 @@
         </div>
       ` : '';
 
+      const modalPhotos = REFERENCE_PHOTOS[s.id] || [];
+      const modalPhotosHtml = modalPhotos.length > 0 ? `
+        <div class="-mx-6 -mt-6 mb-2 bg-slate-50 border-b border-slate-200 pb-2">
+          ${renderPhotoStripHtml(modalPhotos, 'รูปอ้างอิงสถานที่จริง (กดที่รูปเพื่อขยาย)')}
+        </div>
+      ` : '';
+
       document.getElementById('modal-body').innerHTML = `
+        ${modalPhotosHtml}
         <!-- Airbnb & Group 7+ Box -->
         <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-2">
           <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
@@ -3666,7 +4029,14 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeScenarioModal();
+      if (e.key === 'Escape') {
+        const box = document.getElementById('photo-lightbox');
+        if (box && !box.classList.contains('hidden')) {
+          closePhotoLightbox();
+        } else {
+          closeScenarioModal();
+        }
+      }
     });
 
     // --- TAB 4: BUDGET, JR PASS & CHECKLIST ---
