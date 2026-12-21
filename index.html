@@ -253,6 +253,24 @@
         <!-- Rendered by JS -->
       </div>
 
+      <!-- Transit & Restaurant View Controls -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggle-transit-btn" onclick="toggleShowTransitDetails()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border">
+            <i data-lucide="footprints" class="w-4 h-4"></i>
+            <span>วิธีเดินทางแบบจับมือเดิน: เปิดอยู่</span>
+          </button>
+          <button id="toggle-restaurants-btn" onclick="toggleShowRestaurants()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border">
+            <i data-lucide="utensils" class="w-4 h-4"></i>
+            <span>ร้านอาหารแต่ละวัน (Google Maps): เปิดอยู่</span>
+          </button>
+        </div>
+        <span id="picked-restaurants-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl">
+          <i data-lucide="bookmark" class="w-3.5 h-3.5 text-amber-600"></i>
+          <span>ปักหมุดร้านแล้ว 0 ร้าน</span>
+        </span>
+      </div>
+
       <!-- Timeline Cards Container -->
       <div id="timeline-container" class="space-y-6">
         <!-- Rendered by JS -->
@@ -667,16 +685,217 @@
         title: 'Arrival from Bangkok (DMK → CTS) — ถึงเช้า เที่ยวชิลล์รอเพื่อนโตเกียว',
         type: 'base',
         events: [
-          { id: 'd1-1', time: '23:00*', text: '(คืน พ. 3 มี.ค.) เช็คอินสนามบินดอนเมือง (DMK) Terminal 1 เคาน์เตอร์ Thai AirAsia X (XJ620)', icon: 'briefcase' },
-          { id: 'd1-2', time: '01:50', text: 'บินตรง DMK → New Chitose (CTS) ใช้เวลา ~6 ชม. 50 นาที (นอนพักบนเครื่อง)', icon: 'plane-takeoff' },
-          { id: 'd1-3', time: '10:40', text: 'ถึงสนามบิน New Chitose (CTS) ผ่าน ตม. และรับกระเป๋า (~45–60 นาที)', icon: 'map-pin' },
-          { id: 'd1-4', time: '11:45', text: 'นั่ง JR Rapid Airport เข้าเมืองซัปโปโร (37 นาที)', icon: 'train-front' },
-          { id: 'd1-5', time: '12:30', text: 'ฝากกระเป๋าที่ Toyoko Inn Sapporo Station North Exit (เช็คอินได้ 16:00 น.)', icon: 'luggage' },
-          { id: 'd1-6', time: '13:00', text: 'มื้อเที่ยงย่านสถานีซัปโปโร (ราเมน / ข้าวหน้าปลาดิบที่ Stellar Place หรือ Daimaru)', icon: 'utensils' },
-          { id: 'd1-7', time: '14:30', text: 'เดินถ่ายรูป Hokkaido University (ม.ฮอกไกโด) ลานหิมะสวยมาก เดินจากโรงแรมแค่ 5–7 นาที', icon: 'camera' },
-          { id: 'd1-8', time: '16:00', text: 'เช็คอิน Toyoko Inn อาบน้ำ–งีบพักร่างเอาแรงจากไฟลต์ดึก', icon: 'hotel' },
-          { id: 'd1-9', time: '18:30', text: 'เดินช้อปปิ้งชิลล์ๆ โซนสถานีซัปโปโร (JR Tower / Stellar Place / Yodobashi) & กินมื้อเย็น', icon: 'shopping-bag' },
-          { id: 'd1-10', time: '23:15', text: 'ต้อนรับเพื่อนที่บินมาจากโตเกียว (Haneda) ที่ Toyoko Inn และพักผ่อนพร้อมลุย Day 2', icon: 'users' }
+          {
+            id: 'd1-1',
+            time: '23:00*',
+            text: '(คืน พ. 3 มี.ค.) เช็คอินสนามบินดอนเมือง (DMK) Terminal 1 เคาน์เตอร์ Thai AirAsia X (XJ620)',
+            icon: 'briefcase',
+            mapQuery: 'Don Mueang International Airport Terminal 1'
+          },
+          {
+            id: 'd1-2',
+            time: '01:50',
+            text: 'บินตรง DMK → New Chitose (CTS) ใช้เวลา ~6 ชม. 50 นาที (นอนพักบนเครื่อง)',
+            icon: 'plane-takeoff'
+          },
+          {
+            id: 'd1-3',
+            time: '10:40',
+            text: 'ถึงสนามบิน New Chitose (CTS) ผ่าน ตม. และรับกระเป๋า (~45–60 นาที)',
+            icon: 'map-pin',
+            mapQuery: 'New Chitose Airport International Terminal',
+            transit: {
+              mode: 'เดินในสนามบิน (อาคาร International → Domestic → ชั้น B1)',
+              duration: '10–15 นาที',
+              fare: 'ฟรี',
+              fromQuery: 'New Chitose Airport International Terminal',
+              toQuery: 'New Chitose Airport Station',
+              travelMode: 'walking',
+              steps: [
+                '1. ผ่าน ตม. & รับกระเป๋าที่ชั้น 2 อาคารระหว่างประเทศ (International Terminal) แล้วเดินออกโถงผู้โดยสารขาเข้า',
+                '2. มองหาป้ายสีฟ้า "JR Line / Domestic Terminal (国内線・JR線)" เดินตามทางเชื่อม Connecting Passage ตรงไปอาคารในประเทศ (~7–10 นาที มีทางเลื่อน)',
+                '3. เมื่อถึงอาคารในประเทศ (Domestic Terminal) ลงบันไดเลื่อน/ลิฟต์ไปชั้น B1F ตามป้าย "JR New Chitose Airport Station (JR新千歳空港駅)"',
+                '4. หากยังไม่มีบัตร IC Card หรือต้องการจอง u-Seat / แลก JR Area Pass แวะศูนย์ JR Information Desk (外国人案内所) หน้าเกตได้เลย'
+              ],
+              tip: 'กลุ่ม 7 คน+ แนะนำเตรียมบัตร Suica / ICOCA ใน Apple Wallet ไว้ล่วงหน้า จะได้แตะเข้าเกตได้เลยไม่ต้องรอคิวตู้ขายตั๋ว!'
+            }
+          },
+          {
+            id: 'd1-4',
+            time: '11:45',
+            text: 'นั่ง JR Rapid Airport เข้าเมืองซัปโปโร (37 นาที)',
+            icon: 'train-front',
+            mapQuery: 'JR Sapporo Station',
+            transit: {
+              mode: 'JR Rapid Airport (快速エアポート)',
+              duration: '37 นาที (ออกทุก 12 นาที)',
+              fare: '¥1,230/คน (IC Card) • u-Seat +¥1,000',
+              fromQuery: 'New Chitose Airport Station',
+              toQuery: 'Sapporo Station',
+              travelMode: 'transit',
+              steps: [
+                '1. แตะบัตร Suica/ICOCA ผ่านประตู JR ที่สถานี New Chitose Airport Station (มีแค่ชานชาลา 1 และ 2)',
+                '2. ขึ้นขบวน "Rapid Airport (快速エアポート)" ปลายทาง Sapporo หรือ Otaru (ขบวน Local จะช้ากว่า)',
+                '3. ตู้ 1–3 และ 5–6 เป็นที่นั่งไม่ระบุที่นั่ง (Non-reserved) ส่วนตู้ 4 เป็น "u-Seat" ที่นั่งระบุหมายเลขพร้อมชั้นวางกระเป๋าใบใหญ่ (+¥1,000)',
+                '4. นั่งยาว ~37 นาที ลงสถานี JR Sapporo Station (札幌駅)'
+              ],
+              tip: 'กลุ่ม 7 คนพร้อมกระเป๋าใหญ่ ถ้าไม่อยากยืนเบียด แนะนำซื้อ u-Seat ตู้ 4 ที่ตู้ขายตั๋วหน้าเกต หรือรีบเดินไปรอหัวแถวตู้ 1 / ตู้ 6 ซึ่งคนน้อยกว่ากลางขบวน'
+            }
+          },
+          {
+            id: 'd1-5',
+            time: '12:30',
+            text: 'ฝากกระเป๋าที่ Toyoko Inn Sapporo Station North Exit (เช็คอินได้ 16:00 น.)',
+            icon: 'luggage',
+            mapQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi',
+            transit: {
+              mode: 'เดินเท้าจาก JR Sapporo Station',
+              duration: '2–3 นาที (~250 ม.)',
+              fare: 'ฟรี',
+              fromQuery: 'JR Sapporo Station North Exit',
+              toQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi',
+              travelMode: 'walking',
+              steps: [
+                '1. ลงจากชานชาลา JR Sapporo Station ลงบันไดเลื่อนมาชั้น 1F แล้วออกทาง "East Ticket Gate (東改札口)" หรือ "West Ticket Gate (西改札口)"',
+                '2. เดินตามป้าย "North Exit (北口 / Kita-guchi)" ออกประตูอัตโนมัติสู่ลานด้านหน้าสถานีฝั่งทิศเหนือ',
+                '3. ยืนหันหน้าออกจากสถานีแล้วเลี้ยวขวา (ทิศตะวันออก) เดินเลียบถนนใหญ่หน้าสถานีข้ามไฟแดงเล็ก 1 แยก',
+                '4. ตึก Toyoko Inn Hokkaido Sapporo-eki Kita-guchi (ตึกสูงสีน้ำตาล-เบจ ป้ายสีน้ำเงิน Toyoko Inn) อยู่ตรง Kita 6-jo Nishi 1-chome เดินแค่ 2–3 นาทีถึงล็อบบี้'
+              ],
+              tip: 'ลากกระเป๋าบนทางเท้าหน้าหนาวระวังพื้นลื่น! แจ้งฟรอนต์ว่า "Luggage keep please (Nimotsu o azukete kudasai)" ฝากฟรีได้เลย แล้วค่อยกลับมาเช็คอินตอน 16:00 น.'
+            }
+          },
+          {
+            id: 'd1-6',
+            time: '13:00',
+            text: 'มื้อเที่ยงย่านสถานีซัปโปโร (ราเมน / ซูชิสายพาน / ข้าวหน้าหมูย่างที่ Stellar Place หรือ Daimaru)',
+            icon: 'utensils',
+            mapQuery: 'Sapporo Stellar Place',
+            transit: {
+              mode: 'เดินเท้ากลับเข้าโซนสถานีซัปโปโร',
+              duration: '3–5 นาที',
+              fare: 'ฟรี',
+              fromQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi',
+              toQuery: 'Sapporo Stellar Place',
+              travelMode: 'walking',
+              steps: [
+                '1. เดินย้อนกลับเข้าประตู North Exit ของสถานี JR Sapporo Station เดินทะลุโถงกลางตรงไปฝั่งทิศใต้ (South Exit)',
+                '2. ห้าง JR Tower / Stellar Place (ステラプレイス) เชื่อมติดตัวสถานีเลย ขึ้นลิฟต์ไปชั้น 6F (Dining & Cafe) รวมร้านดังไว้ครบ',
+                '3. หรือเดินไปทางขวา (ทิศตะวันตก) เข้าห้าง Daimaru Sapporo ชั้น 8F (Restaurant Floor) และชั้น B1F (Depachika ขนม/อาหาร)'
+              ],
+              tip: 'ถ้าจะกินซูชิสายพาน Nemuro Hanamaru ชั้น 6 Stellar Place ให้ส่งตัวแทนเดินไปกดบัตรคิวที่ตู้หน้าก่อน แล้วค่อยเดินช้อปปิ้งรอคิวได้!'
+            }
+          },
+          {
+            id: 'd1-7',
+            time: '14:30',
+            text: 'เดินถ่ายรูป Hokkaido University (ม.ฮอกไกโด) ลานหิมะสวยมาก เดินจากโรงแรมแค่ 5–7 นาที',
+            icon: 'camera',
+            mapQuery: 'Hokkaido University Main Gate Sapporo',
+            transit: {
+              mode: 'เดินเท้าจากสถานีซัปโปโรฝั่งเหนือ',
+              duration: '6–7 นาที (~500 ม.)',
+              fare: 'ฟรี',
+              fromQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi',
+              toQuery: 'Hokkaido University Main Gate Sapporo',
+              travelMode: 'walking',
+              steps: [
+                '1. ออกจาก Toyoko Inn เดินไปทางซ้าย (ทิศตะวันตก) ผ่านหน้า JR Sapporo North Exit ตรงไปเรื่อยๆ ~350 ม.',
+                '2. ถึงสี่แยกใหญ่ Kita 8-jo Nishi 5-chome จะเห็นซุ้มประตูหลัก Hokkaido University Main Gate (北海道大学 正門) อยู่ด้านหน้า',
+                '3. เดินเข้าไปด้านในแวะ Information Center "Elm Forest" (มีคาเฟ่และของที่ระลึก ม.ฮอกไกโด) แล้วเดินต่อตามถนนหลัก Main Street ถ่ายรูปทุ่งหิมะและแนวต้นแปะก๊วย/พ็อปลาร์'
+              ],
+              tip: 'ใน ม.ฮอกไกโดทางเดินมีหิมะอัดแน่น ใส่รองเท้ากันลื่นด้วย! แวะพิพิธภัณฑ์ Hokkaido University Museum เข้าชมฟรีและอบอุ่นมาก'
+            }
+          },
+          {
+            id: 'd1-8',
+            time: '16:00',
+            text: 'เช็คอิน Toyoko Inn อาบน้ำ–งีบพักร่างเอาแรงจากไฟลต์ดึก',
+            icon: 'hotel',
+            mapQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi'
+          },
+          {
+            id: 'd1-9',
+            time: '18:30',
+            text: 'เดินช้อปปิ้งชิลล์ๆ โซนสถานีซัปโปโร (JR Tower / Stellar Place / Yodobashi) & กินมื้อเย็น',
+            icon: 'shopping-bag',
+            mapQuery: 'Yodobashi Camera Multimedia Sapporo',
+            transit: {
+              mode: 'เดินเท้า (เชื่อมใต้ดิน/ในร่มอุ่นๆ)',
+              duration: '3–5 นาที',
+              fare: 'ฟรี',
+              fromQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi',
+              toQuery: 'Yodobashi Camera Multimedia Sapporo',
+              travelMode: 'walking',
+              steps: [
+                '1. เดินจากโรงแรมไปทางขวาผ่านหน้าสถานี JR Sapporo ฝั่งเหนือ ~3 นาที จะเจอตึก Yodobashi Camera Multimedia Sapporo (อยู่ฝั่ง West Exit)',
+                '2. หรือเดินทะลุสถานีเข้า Stellar Place / APIA (ชั้นใต้ดิน) / Daimaru ซึ่งเชื่อมต่อกันทั้งหมดในร่ม ไม่ต้องตากลมหนาว',
+                '3. หากอยากขึ้นชมวิวมุมสูงตอนกลางคืน ขึ้นลิฟต์ไป JR Tower Observatory T38 (ชั้น 38 Stellar Place East) ได้เลย'
+              ]
+            }
+          },
+          {
+            id: 'd1-10',
+            time: '23:15',
+            text: 'ต้อนรับเพื่อนที่บินมาจากโตเกียว (Haneda) ที่ Toyoko Inn และพักผ่อนพร้อมลุย Day 2',
+            icon: 'users'
+          }
+        ],
+        restaurants: [
+          {
+            id: 'r-d1-1',
+            meal: 'มื้อเที่ยง',
+            name: 'Nemuro Hanamaru (JR Tower Stellar Place)',
+            jpName: '回転寿司 根室花まる JRタワーステラプレイス店',
+            specialty: 'ซูชิสายพานอันดับ 1 ของฮอกไกโด! ห้ามพลาดหอยเชลล์ 2 ชั้น (Nikaidate Hotate) และปูฮานาซากิ',
+            area: 'Stellar Place ชั้น 6F (เดิน 4 นาทีจากโรงแรม)',
+            price: '¥2,000–3,500',
+            groupTip: 'คิวยาวมาก แนะนำกดบัตรคิวล่วงหน้าแล้วค่อยเดินเล่น • กลุ่ม 7 คนให้แจ้งแยกเป็น 2 โต๊ะ (4+3) จะได้คิวเร็วกว่ามาก',
+            mapQuery: 'Nemuro Hanamaru JR Tower Stellar Place 根室花まる'
+          },
+          {
+            id: 'r-d1-2',
+            meal: 'มื้อเที่ยง / เย็น',
+            name: 'Ramen Sapporo Ichiryuan',
+            jpName: 'ラーメン札幌 一粒庵',
+            specialty: 'มิโซะราเมนระดับ Michelin Bib Gourmand เมนูเด็ด Genki no Deru Miso Ramen (มิโซะกระเทียมไข่คน)',
+            area: 'ตึก Hokuren ชั้น B1F ฝั่งใต้สถานีซัปโปโร (เดิน 5 นาที)',
+            price: '¥1,100–1,600',
+            groupTip: 'มีโต๊ะนั่ง 4 ที่และเคาน์เตอร์ กลุ่ม 7 คนอาจต้องทยอยเข้าหรือแยก 2 โต๊ะ',
+            mapQuery: 'Ramen Sapporo Ichiryuan ラーメン札幌 一粒庵'
+          },
+          {
+            id: 'r-d1-3',
+            meal: 'มื้อเที่ยง / เย็น',
+            name: 'Tokachi Butadon Ippin (Stellar Place)',
+            jpName: '十勝豚丼いっぴん ステラプレイス店',
+            specialty: 'ข้าวหน้าหมูย่างเตาถ่านซอสโทคาจิหอมๆ เลือกระดับซอสและปริมาณข้าวได้ อร่อยและไว',
+            area: 'Stellar Place ชั้น 6F (เดิน 4 นาทีจากโรงแรม)',
+            price: '¥1,100–1,600',
+            groupTip: 'หมุนโต๊ะเร็ว คิวสั้นกว่าซูชิสายพาน เหมาะมากสำหรับมื้อแรกหลังลงเครื่อง',
+            mapQuery: 'Tokachi Butadon Ippin Stellar Place 十勝豚丼いっぴん'
+          },
+          {
+            id: 'r-d1-4',
+            meal: 'มื้อเย็น (ใกล้โรงแรมมาก)',
+            name: 'Kushidori Sapporo-eki Kita-guchi',
+            jpName: '串鳥 札幌駅北口店',
+            specialty: 'ร้านยากิโทริ (ไก่ย่างถ่าน) & อิซากายะขวัญใจชาวซัปโปโร ไม้ละ ~¥160–250 น้ำซุปไก่และหัวไชเท้าฝนเติมฟรี!',
+            area: 'ฝั่ง North Exit ใกล้ Toyoko Inn เดินแค่ 2–3 นาที!',
+            price: '¥2,000–3,000',
+            groupTip: 'เหมาะกับกลุ่ม 7 คน+ มาก! สั่งแบ่งกันกินได้หลากหลายและเดินกลับโรงแรมได้ทันที',
+            mapQuery: 'Kushidori Sapporo-eki Kita-guchi 串鳥 札幌駅北口店'
+          },
+          {
+            id: 'r-d1-5',
+            meal: 'มื้อเที่ยง / เย็น',
+            name: 'Soup Curry Hirihiri 2go',
+            jpName: 'スープカレー ヒリヒリ2号',
+            specialty: 'ซุปแกงกะหรี่เข้มข้นสไตล์ซัปโปโร ไก่ตุ๋นเปื่อยนุ่ม ตั้งอยู่ใต้รางรถไฟ JR ฝั่ง North Exit',
+            area: 'ใต้ราง JR ซัปโปโรฝั่งเหนือ (เดิน 3 นาทีจาก Toyoko Inn)',
+            price: '¥1,300–1,800',
+            groupTip: 'โลเคชั่นใกล้โรงแรมสุดๆ ไม่ต้องเดินไกลในวันแรกที่เพิ่งลงเครื่อง',
+            mapQuery: 'Soup Curry Hirihiri 2go Sapporo スープカレー ヒリヒリ2号'
+          }
         ]
       },
       {
@@ -686,18 +905,296 @@
         title: 'Sapporo City Tour — เที่ยวเมืองซัปโปโรเต็มวัน',
         type: 'base',
         events: [
-          { id: 'd2-1', time: '08:00', text: 'อาหารเช้าที่โรงแรม', icon: 'coffee' },
-          { id: 'd2-2', time: '09:00', text: 'Nijo Market (ตลาดปลาและอาหารทะเลสด)', icon: 'fish' },
-          { id: 'd2-3', time: '10:30', text: 'Odori Park & Sapporo TV Tower', icon: 'camera' },
-          { id: 'd2-4', time: '11:30', text: 'Sapporo Clock Tower (หอนาฬิกาซัปโปโร)', icon: 'clock' },
-          { id: 'd2-5', time: '12:00', text: 'มื้อกลางวัน: Soup Curry ซุปแกงกะหรี่ฮอกไกโด', icon: 'utensils' },
-          { id: 'd2-6', time: '13:30', text: 'Shiroi Koibito Park (โรงงานช็อกโกแลต)', icon: 'sparkles' },
-          { id: 'd2-7', time: '16:00', text: 'เดินทางไป Mt. Moiwa', icon: 'mountain' },
-          { id: 'd2-8', time: '17:00', text: 'ขึ้นกระเช้าชมวิวพระอาทิตย์ตก & วิวกลางคืนเมืองซัปโปโร', icon: 'sunset' },
-          { id: 'd2-9', time: '19:00', text: 'มื้อเย็น: Jingisukan เนื้อแกะย่างเจงกิสข่าน', icon: 'flame' },
-          { id: 'd2-10', time: '20:30', text: 'ช้อปปิ้งถนนคนเดิน Tanukikoji', icon: 'shopping-bag' },
-          { id: 'd2-11', time: '21:30', text: 'เดินเล่นย่านบันเทิง Susukino', icon: 'wine' },
-          { id: 'd2-12', time: '23:00', text: 'กลับโรงแรมและพักผ่อน', icon: 'bed' }
+          {
+            id: 'd2-1',
+            time: '08:00',
+            text: 'อาหารเช้าที่โรงแรม (หรือเก็บท้องไว้กินข้าวหน้าปลาดิบที่ตลาด Nijo Market)',
+            icon: 'coffee'
+          },
+          {
+            id: 'd2-2',
+            time: '09:00',
+            text: 'Nijo Market (ตลาดปลาและอาหารทะเลสด)',
+            icon: 'fish',
+            mapQuery: 'Nijo Market Sapporo 二条市場',
+            transit: {
+              mode: 'Subway สาย Namboku (สีเขียว) + เดิน 5 นาที',
+              duration: 'รวม ~15 นาที',
+              fare: '¥210 (IC Card)',
+              fromQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi',
+              toQuery: 'Nijo Market Sapporo',
+              travelMode: 'transit',
+              steps: [
+                '1. เดินจาก Toyoko Inn ทะลุสถานี JR Sapporo ลงทางเชื่อมใต้ดินตามป้าย "Subway Namboku Line (地下鉄南北線)" สีเขียว',
+                '2. แตะบัตร IC Card ขึ้นรถไฟสาย Namboku ฝั่งมุ่งหน้า Makomanai (真駒内方面) นั่งแค่ 1 สถานี (2 นาที) ลงสถานี Odori Station (大通駅)',
+                '3. เดินตามทางเชื่อมใต้ดินไปยัง "Exit 34 (34番出口)" ขึ้นมาข้างบนจะอยู่ใกล้หอคอย Sapporo TV Tower',
+                '4. เดินตรงไปทางทิศตะวันออกข้ามคลอง Sosei River ผ่านสวน Soseigawa Park แล้วเลี้ยวขวาเดินต่อ ~3–5 นาที จะเห็นซุ้มประตูตลาด Nijo Market (二条市場)'
+              ],
+              tip: 'อีกวิธีสำหรับหน้าหนาว: เดินทางเดินใต้ดิน Chi-Ka-Ho (ซัปโปโร → โอโดริ) ได้เลยอุ่นมาก ~12 นาที ไม่ต้องเสียค่ารถไฟ แต่ถ้านั่ง Subway จะประหยัดแรงเดินได้เยอะ!'
+            }
+          },
+          {
+            id: 'd2-3',
+            time: '10:30',
+            text: 'Odori Park & Sapporo TV Tower',
+            icon: 'camera',
+            mapQuery: 'Sapporo TV Tower Odori Park',
+            transit: {
+              mode: 'เดินเท้าจากตลาด Nijo Market',
+              duration: '5 นาที (~350 ม.)',
+              fare: 'ฟรี',
+              fromQuery: 'Nijo Market Sapporo',
+              toQuery: 'Sapporo TV Tower',
+              travelMode: 'walking',
+              steps: [
+                '1. ออกจากตลาด Nijo Market เดินย้อนกลับมาข้ามคลอง Sosei River มุ่งหน้าทิศเหนือไปทางหอคอยสีแดง Sapporo TV Tower (เห็นชัดเจนมาก)',
+                '2. เดินแค่ 5 นาทีถึงฐานหอคอย TV Tower และลานสวน Odori Park (ฝั่ง Nishi 1-chome → Nishi 3-chome)',
+                '3. มุมถ่ายรูปยอดฮิต: เดินไปที่บล็อก Odori Nishi 2 หรือ Nishi 3 แล้วหันกล้องกลับมาถ่ายให้เห็นหอคอย TV Tower เต็มต้นกลางลานหิมะ'
+              ]
+            }
+          },
+          {
+            id: 'd2-4',
+            time: '11:30',
+            text: 'Sapporo Clock Tower (หอนาฬิกาซัปโปโร)',
+            icon: 'clock',
+            mapQuery: 'Sapporo Clock Tower 札幌市時計台',
+            transit: {
+              mode: 'เดินเท้าจาก Odori Park',
+              duration: '3–4 นาที (~250 ม.)',
+              fare: 'ฟรี',
+              fromQuery: 'Sapporo TV Tower',
+              toQuery: 'Sapporo Clock Tower',
+              travelMode: 'walking',
+              steps: [
+                '1. จากหน้า Sapporo TV Tower เดินขึ้นทิศเหนือ 1 บล็อก (ถนน Kita 1-jo) แล้วเลี้ยวซ้ายเดินไปทางทิศตะวันตก 1 บล็อก',
+                '2. จะเจออาคารไม้สีขาวหลังคาแดง Sapporo Clock Tower (札幌市時計台) อยู่หัวมุมถนน Kita 1-jo Nishi 2-chome',
+                '3. มุมถ่ายรูปลับที่สวยสุด: เดินข้ามถนนไปตึก MN Building ฝั่งตรงข้าม มีระเบียงชั้น 2 (Photo Terrace) ให้ถ่ายรูปคู่หอนาฬิกาฟรีแบบไม่ติดคน!'
+              ]
+            }
+          },
+          {
+            id: 'd2-5',
+            time: '12:00',
+            text: 'มื้อกลางวัน: Soup Curry ซุปแกงกะหรี่ฮอกไกโด (ย่าน Odori / Susukino)',
+            icon: 'utensils',
+            mapQuery: 'Soup Curry GARAKU Sapporo',
+            transit: {
+              mode: 'เดินเท้าจาก Clock Tower ไปย่าน Odori / Tanukikoji',
+              duration: '6–8 นาที (~500 ม.)',
+              fare: 'ฟรี',
+              fromQuery: 'Sapporo Clock Tower',
+              toQuery: 'Soup Curry GARAKU Sapporo',
+              travelMode: 'walking',
+              steps: [
+                '1. เดินจากหอนาฬิกากลับลงทิศใต้ตัดผ่านสวน Odori Park มุ่งหน้าถนน Minami 2-jo / ถนนคนเดิน Tanukikoji',
+                '2. ร้านดังอย่าง GARAKU, Treasure และ Suage+ กระจุกตัวอยู่ห่างกันในระยะเดิน 3–5 นาที (ดูพิกัด Google Maps ในการ์ดร้านอาหารด้านล่าง)'
+              ],
+              tip: 'ร้าน Soup Curry ดังๆ คิวจะแน่นมากช่วง 12:00 น. แนะนำกลุ่ม 7 คนไปถึง 11:30–11:45 น. หรือแบ่งเป็น 2 กลุ่มเข้าร้าน GARAKU / Treasure จะได้ไม่ต้องรอนาน'
+            }
+          },
+          {
+            id: 'd2-6',
+            time: '13:30',
+            text: 'Shiroi Koibito Park (โรงงานช็อกโกแลต)',
+            icon: 'sparkles',
+            mapQuery: 'Shiroi Koibito Park Sapporo 白い恋人パーク',
+            transit: {
+              mode: 'Subway สาย Tozai (สีส้ม) → Miyanosawa + เดิน 7–10 นาที',
+              duration: 'รวม ~30 นาที (รถไฟ 17 นาที + เดิน)',
+              fare: '¥290 (IC Card)',
+              fromQuery: 'Odori Station Sapporo',
+              toQuery: 'Shiroi Koibito Park Sapporo',
+              travelMode: 'transit',
+              steps: [
+                '1. เดินกลับเข้าสถานีใต้ดิน Odori Station (大通駅) มองหาป้ายสีส้ม "Tozai Line (東西線)"',
+                '2. ขึ้นขบวนมุ่งหน้าปลายทาง "Miyanosawa (宮の沢方面)" นั่งสุดสาย 8 สถานี (~17 นาที) ลงสถานี Miyanosawa Station (宮の沢駅)',
+                '3. เดินออกทาง "Exit 5 (5番出口)" — ทางออกนี้เดินในทางเชื่อมใต้ดินอุ่นๆ (ผ่านอาคาร Chieria) ได้ไกลมาก มีป้ายสีน้ำเงินบอกทางไป Shiroi Koibito Park ตลอดทาง',
+                '4. ขึ้นจากทางออกแล้วเดินตรงต่ออีก ~5–7 นาที จะเห็นหอนาฬิกาและปราสาทอิฐแดงสไตล์ยุโรปของ Shiroi Koibito Park อยู่ด้านหน้า'
+              ],
+              tip: 'โซนสวนด้านนอก, ร้านขายของฝาก และร้านซอฟต์ครีมเข้าฟรี! ถ้าจะเข้าชมไลน์ผลิตช็อกโกแลตด้านในมีค่าเข้า ¥800'
+            }
+          },
+          {
+            id: 'd2-7',
+            time: '16:00',
+            text: 'เดินทางไป Mt. Moiwa (เพื่อขึ้นกระเช้าให้ทันก่อนพระอาทิตย์ตก ~17:25 น.)',
+            icon: 'mountain',
+            mapQuery: 'Mt. Moiwa Ropeway Sanroku Station もいわ山ロープウェイ 山麓駅',
+            transit: {
+              mode: 'Subway Tozai → รถราง (Tram) → Shuttle Bus ฟรี',
+              duration: 'รวม ~50–55 นาที',
+              fare: 'Subway ¥290 + Tram ¥230 + Shuttle ฟรี (รวม ¥520)',
+              fromQuery: 'Shiroi Koibito Park Sapporo',
+              toQuery: 'Mt. Moiwa Ropeway Sanroku Station',
+              travelMode: 'transit',
+              steps: [
+                '1. เดินกลับสถานี Miyanosawa นั่ง Subway สาย Tozai (สีส้ม) มุ่งหน้า Shin-Sapporo ลงสถานี "Nishi-11-chome (西11丁目)" (14 นาที) หรือลง "Odori (大通)" (17 นาที)',
+                '2. ขึ้นมาด้านบนเดินไปป้ายรถราง Sapporo Streetcar (市電) ที่ป้าย "Nishi-Yon-Chome (西4丁目)" หรือ "Chuo-Kuyakusho-mae (中央区役所前)"',
+                '3. ขึ้นรถรางสายวงกลมฝั่งมุ่งหน้า "Susukino / Ropeway Iriguchi" นั่ง ~20 นาที (¥230 จ่ายตอนลงรถ แตะ IC Card ได้) ลงป้าย "Ropeway Iriguchi (ロープウェイ入口)"',
+                '4. ลงรถรางแล้วเดินข้ามถนนมารอรถ "Mt. Moiwa Free Shuttle Bus" (รถออกทุก 15 นาที นั่งฟรี 5 นาทีส่งถึงหน้าตึกกระเช้า Moiwa Sanroku Station เลย!)'
+              ],
+              tip: 'ทริคกลุ่ม 7 คน+: ถ้านั่งแท็กซี่ 2 คันจากสถานี Subway Maruyama Koen (สาย Tozai) ตรงขึ้นฐานกระเช้า Moiwa Sanroku Station ใช้เวลาแค่ 10 นาที (~¥1,600/คัน หาร 7 คนตกคนละ ~¥450) ประหยัดเวลาและไม่ต้องตากลมหนาวรอรถราง!'
+            }
+          },
+          {
+            id: 'd2-8',
+            time: '17:00',
+            text: 'ขึ้นกระเช้าชมวิวพระอาทิตย์ตก & วิวกลางคืนเมืองซัปโปโร (Mt. Moiwa Summit)',
+            icon: 'sunset',
+            mapQuery: 'Mt. Moiwa Observation Deck 藻岩山展望台',
+            transit: {
+              mode: 'Ropeway + Mini Cable Car (Morisu Car)',
+              duration: 'ขาขึ้น ~15 นาที',
+              fare: 'ไป-กลับ ¥2,100/คน',
+              fromQuery: 'Mt. Moiwa Ropeway Sanroku Station',
+              toQuery: 'Mt. Moiwa Observation Deck',
+              travelMode: 'transit',
+              steps: [
+                '1. ซื้อตั๋วคอมโบ Ropeway + Mini Cable Car ไป-กลับ (¥2,100) ที่ชั้น 1 อาคาร Sanroku Station',
+                '2. นั่งกระเช้าใหญ่ Ropeway ขึ้นไปสถานีกลาง (Chufuku Station ~5 นาที)',
+                '3. ต่อรถรางจิ๋ว Mini Cable Car (Morisu Car) ขึ้นไปยอดเขา Summit Observation Deck (~2 นาที) ถ่ายรูปวิวเมืองซัปโปโร 360° ช่วง Twilight 17:20–18:00 น. สวยที่สุด!',
+                '4. ขากลับ: ลง Mini Cable Car → Ropeway → ขึ้น Shuttle Bus ฟรีลงป้าย Ropeway Iriguchi → นั่งรถรางไปลงป้าย "Susukino (すすきの)" (20 นาที ¥230) เพื่อกินมื้อเย็น'
+              ],
+              tip: 'บนยอดเขา Mt. Moiwa ลมแรงและหนาวกว่าข้างล่าง 5–7°C อย่าลืมใส่หมวก/ถุงมือ และเช็กสภาพอากาศก่อนขึ้นด้วยครับ'
+            }
+          },
+          {
+            id: 'd2-9',
+            time: '19:00',
+            text: 'มื้อเย็น: Jingisukan เนื้อแกะย่างเจงกิสข่าน (ย่าน Susukino)',
+            icon: 'flame',
+            mapQuery: 'Susukino Station Sapporo すすきの駅',
+            transit: {
+              mode: 'รถราง Sapporo Streetcar จาก Ropeway Iriguchi → Susukino',
+              duration: '20 นาที (หรือแท็กซี่ 2 คัน ~12 นาที)',
+              fare: '¥230 (IC Card)',
+              fromQuery: 'Mt. Moiwa Ropeway Sanroku Station',
+              toQuery: 'Susukino Station Sapporo',
+              travelMode: 'transit',
+              steps: [
+                '1. นั่ง Shuttle Bus ฟรีลงจากฐานกระเช้ามาที่ป้าย Ropeway Iriguchi',
+                '2. ขึ้นรถรางฝั่งกลับเข้าเมือง (วนเข้า Susukino) นั่งลงสุดย่านบันเทิงที่ป้าย "Susukino (すすきの)"',
+                '3. เดิน 2–5 นาทีถึงร้าน Jingisukan ชื่อดัง (เช่น Matsuo Jingisukan หรือ Daruma — ดูพิกัดร้านในโซนร้านอาหารด้านล่าง)'
+              ],
+              tip: 'กลิ่นเนื้อแกะย่างติดเสื้อโค้ทแรงมาก! ให้เก็บเสื้อกันหนาวใส่ถุงพลาสติกหรือล็อกเกอร์ที่ร้านเตรียมไว้ให้ทุกครั้ง'
+            }
+          },
+          {
+            id: 'd2-10',
+            time: '20:30',
+            text: 'ช้อปปิ้งถนนคนเดิน Tanukikoji (มีหลังคาคลุมตลอดแนว 1–7 บล็อก + Don Quijote)',
+            icon: 'shopping-bag',
+            mapQuery: 'Tanukikoji Shopping Street Sapporo 狸小路商店街',
+            transit: {
+              mode: 'เดินเท้าจาก Susukino',
+              duration: '3–4 นาที (~250 ม.)',
+              fare: 'ฟรี',
+              fromQuery: 'Susukino Station Sapporo',
+              toQuery: 'Tanukikoji Shopping Street Sapporo',
+              travelMode: 'walking',
+              steps: [
+                '1. จากสี่แยกป้ายไฟ Nikka แยก Susukino เดินขึ้นทิศเหนือ 1 บล็อก (ถนน Minami 3-jo)',
+                '2. จะเจอถนนคนเดินมีหลังคา Tanukikoji (狸小路) มีร้าน MEGA Don Quijote Sapporo (อยู่ Tanukikoji 4 เปิด 24 ชม. ทำ Tax-Free ได้) และร้านขายยา Matsumoto Kiyoshi / Kokumin ครบ'
+              ]
+            }
+          },
+          {
+            id: 'd2-11',
+            time: '21:30',
+            text: 'เดินเล่นถ่ายรูปป้ายไฟลุง Nikka ย่านบันเทิง Susukino',
+            icon: 'wine',
+            mapQuery: 'Nikka Whisky Sign Susukino ニッカウヰスキー看板'
+          },
+          {
+            id: 'd2-12',
+            time: '23:00',
+            text: 'กลับโรงแรม Toyoko Inn และพักผ่อน',
+            icon: 'bed',
+            mapQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi',
+            transit: {
+              mode: 'Subway สาย Namboku (สีเขียว) Susukino → Sapporo',
+              duration: 'รวม ~12 นาที (รถไฟ 4 นาที + เดิน 6 นาที)',
+              fare: '¥210 (IC Card)',
+              fromQuery: 'Susukino Station Sapporo',
+              toQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi',
+              travelMode: 'transit',
+              steps: [
+                '1. ลงสถานีใต้ดิน Susukino Station (すすきの駅) ขึ้นสาย Namboku (สีเขียว) ฝั่งมุ่งหน้า Asabu (麻生方面)',
+                '2. นั่ง 2 สถานี (4 นาที) ลงสถานี Sapporo Station (さっぽろ駅)',
+                '3. เดินตามทางเชื่อมขึ้นสถานี JR Sapporo Station → ออก North Exit (北口) → เลี้ยวขวาเดิน 2–3 นาทีถึง Toyoko Inn'
+              ],
+              tip: 'Subway เที่ยวสุดท้ายออกจาก Susukino ประมาณ 23:55 น. ถ้าดึกกว่านั้นเรียกแท็กซี่ 2 คันกลับ Toyoko Inn แค่ 6–8 นาที (~¥1,200/คัน)'
+            }
+          }
+        ],
+        restaurants: [
+          {
+            id: 'r-d2-1',
+            meal: 'มื้อเช้า–สาย (ตลาดปลา)',
+            name: 'Donburi Chaya (Nijo Market)',
+            jpName: 'どんぶり茶屋 二条市場店',
+            specialty: 'ข้าวหน้าทะเลสด Kaisen-don ชื่อดังในตลาดนิโจ เลือกท็อปปิ้งไข่หอยเม่น ปูทาราบะ แซลมอน โฮตาเตะได้จุใจ',
+            area: 'ในตลาด Nijo Market (เดิน 5 นาทีจาก Odori Exit 34)',
+            price: '¥2,200–4,000',
+            groupTip: 'มีที่นั่งชั้น 1 และชั้น 2 ค่อนข้างเยอะ แต่ช่วง 09:30–11:00 คนจะแน่น แนะนำไป 09:00 น. ตามแผน',
+            mapQuery: 'Donburi Chaya Nijo Market Sapporo どんぶり茶屋 二条市場店'
+          },
+          {
+            id: 'r-d2-2',
+            meal: 'มื้อเช้า–สาย (ตลาดปลา)',
+            name: 'Ohiso (Nijo Market)',
+            jpName: '大磯 二条市場',
+            specialty: 'ร้านเก่าแก่ตลาดนิโจ เด่นทั้งข้าวหน้าปลาดิบ (Ohiso-don) และปลาฮอกเกะย่างถ่านตัวใหญ่หอมมัน',
+            area: 'ในตลาด Nijo Market (ใกล้ทางเข้าหลัก)',
+            price: '¥2,000–3,800',
+            groupTip: 'โต๊ะกว้างกว่าบางร้านในตลาด มีเมนูภาษาไทย/อังกฤษ และสั่งปลาย่างมาแชร์กันทั้งกลุ่มได้',
+            mapQuery: 'Ohiso Nijo Market Sapporo 大磯 二条市場'
+          },
+          {
+            id: 'r-d2-3',
+            meal: 'มื้อกลางวัน (Soup Curry)',
+            name: 'Soup Curry GARAKU Sapporo',
+            jpName: 'スープカレー GARAKU 札幌本店',
+            specialty: 'ซุปแกงกะหรี่ในตำนาน น้ำซุปดาชิญี่ปุ่นหอมกลมกล่อม เมนูเด็ด: น่องไก่ตุ๋นเปื่อย (Tender Braised Chicken Leg)',
+            area: 'Minami 2-jo Nishi 2-chome (ใกล้ Odori / Tanukikoji เดิน 5 นาทีจากหอนาฬิกา)',
+            price: '¥1,400–2,000',
+            groupTip: 'เปิด 11:30 น. ควรไปรับบัตรคิวก่อนเที่ยง! (ถ้าคิวยาวมาก เดินไปร้านน้องสาว "Soup Curry TREASURE" ห่างแค่ 1 นาที รสชาติใกล้เคียงกัน)',
+            mapQuery: 'Soup Curry GARAKU Sapporo スープカレー GARAKU 札幌本店'
+          },
+          {
+            id: 'r-d2-4',
+            meal: 'มื้อกลางวัน (Soup Curry)',
+            name: 'Soup Curry Suage+ (Susukino)',
+            jpName: 'スープカレー Suage+',
+            specialty: 'ซุปแกงกะหรี่ไก่ย่างถ่านเสียบไม้ (Shiretoko Chicken) ผักทอดหอมหวาน กินคู่ข้าวแดงผสมชีสฟินมาก',
+            area: 'ชั้น 2 ตึกตรงแยก Susukino / Tanukikoji (เดิน 7 นาทีจาก Odori)',
+            price: '¥1,400–2,000',
+            groupTip: 'มีสาขา Suage2 และ Suage4 อยู่ตึกข้างๆ กัน! ถ้ากลุ่ม 7 คนคิวเต็มสาขาหลัก ย้ายไปสาขา Suage2/4 ได้ทันที',
+            mapQuery: 'Soup Curry Suage+ Sapporo スープカレー Suage+'
+          },
+          {
+            id: 'r-d2-5',
+            meal: 'มื้อเย็น (Jingisukan — แนะนำกลุ่ม 7 คน+)',
+            name: 'Matsuo Jingisukan (Susukino 4・2)',
+            jpName: '松尾ジンギスカン すすきの4・2店',
+            specialty: 'เนื้อแกะย่างเจงกิสข่านหมักซอสผลไม้สูตรต้นตำรับ (ไม่สาบเลย!) กินคู่เส้นอุด้งผัดในน้ำซอสตรงขอบกระทะ',
+            area: 'Susukino (เดิน 2 นาทีจากป้ายไฟ Nikka / สถานี Susukino)',
+            price: '¥3,000–4,800 (มีบุฟเฟต์/คอร์ส)',
+            groupTip: '★ เหมาะกับกลุ่ม 7 คน+ ที่สุด! มีโต๊ะใหญ่และห้องส่วนตัว สามารถจองออนไลน์ล่วงหน้าได้ ไม่ต้องยืนต่อคิวหนาวๆ',
+            mapQuery: 'Matsuo Jingisukan Susukino 4 2 松尾ジンギスカン すすきの4・2店'
+          },
+          {
+            id: 'r-d2-6',
+            meal: 'มื้อเย็น (Jingisukan — สายย่างสด)',
+            name: 'Jingisukan Daruma 5.5 / 6.4',
+            jpName: '成吉思汗 だるま 5.5店',
+            specialty: 'เนื้อแกะย่างถ่านสดๆ (ไม่หมัก) จิ้มซอสกระเทียมพริกสูตรลับของร้าน รสชาติเข้มข้นระดับตำนานซัปโปโร',
+            area: 'Susukino (เดิน 4 นาทีจากสถานี Susukino)',
+            price: '¥3,000–4,500',
+            groupTip: 'ไม่รับจองและเป็นเคาน์เตอร์ทั้งหมด กลุ่ม 7 คนอาจต้องรอคิว 30–60 นาทีและนั่งเรียงยาว (สาขา 5.5 และ 4.4 ใหม่กว่าและมีล็อกเกอร์เก็บเสื้อ)',
+            mapQuery: 'Jingisukan Daruma 5.5 Sapporo 成吉思汗 だるま 5.5店'
+          }
         ]
       },
       {
@@ -707,17 +1204,167 @@
         title: 'Biei & Furano Winter Tour — ทัวร์ธรรมชาติบิเอะ & ฟุราโนะ',
         type: 'base',
         events: [
-          { id: 'd3-1', time: '09:00', text: 'อาหารเช้าที่โรงแรม', icon: 'coffee' },
-          { id: 'd3-2', time: '11:00', text: 'กินอาหารกลางวันก่อนขึ้นรถทัวร์', icon: 'utensils' },
-          { id: 'd3-3', time: '11:50', text: 'รวมตัวจุดขึ้นรถทัวร์ที่ Sapporo TV Tower', icon: 'users' },
-          { id: 'd3-4', time: '12:00', text: 'ออกเดินทางด้วยรถบัสทัวร์', icon: 'bus' },
-          { id: 'd3-5', time: '15:00', text: 'Biei Farms Chiyoda / Shikisai-no-Oka', icon: 'snowflake' },
-          { id: 'd3-6', time: '16:15', text: 'Christmas Tree (ต้นไม้กลางทุ่งหิมะ)', icon: 'trees' },
-          { id: 'd3-7', time: '17:15', text: 'Shirahige Waterfall (น้ำตกหนวดขาว)', icon: 'waves' },
-          { id: 'd3-8', time: '17:50', text: 'Blue Pond (ชมเปิดไฟประดับเวลา 18:00 น.)', icon: 'sparkles' },
-          { id: 'd3-9', time: '19:10', text: 'Ningle Terrace (หมู่บ้านกระท่อมไม้กลางป่าหิมะ)', icon: 'home' },
-          { id: 'd3-10', time: '22:30', text: 'กลับถึงซัปโปโร', icon: 'bus' },
-          { id: 'd3-11', time: '23:00', text: 'กลับโรงแรมและพักผ่อน', icon: 'bed' }
+          {
+            id: 'd3-1',
+            time: '09:00',
+            text: 'อาหารเช้าที่โรงแรม & เตรียมชุดกันหนาวจัดเต็ม (บิเอะ-ฟุราโนะหนาวกว่าซัปโปโร 5–8°C!)',
+            icon: 'coffee'
+          },
+          {
+            id: 'd3-2',
+            time: '10:45',
+            text: 'กินอาหารกลางวันแบบไวๆ & ซื้อขนม/น้ำเตรียมขึ้นรถทัวร์ (ย่าน Odori / TV Tower)',
+            icon: 'utensils',
+            mapQuery: 'Sapporo TV Tower',
+            transit: {
+              mode: 'Subway สาย Namboku (สีเขียว) หรือเดินทางเดินใต้ดิน Chi-Ka-Ho',
+              duration: '12–15 นาที',
+              fare: '¥210 (หรือเดินฟรีในทางใต้ดิน)',
+              fromQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi',
+              toQuery: 'Sapporo TV Tower',
+              travelMode: 'transit',
+              steps: [
+                '1. ออกจาก Toyoko Inn เดินเข้าสถานี JR Sapporo ลง Subway สาย Namboku (สีเขียว) มุ่งหน้า Makomanai',
+                '2. นั่ง 1 สถานี (2 นาที) ลงสถานี Odori Station (大通駅) แล้วเดินตามป้ายไป "Exit 27 (27番出口)"',
+                '3. Exit 27 เชื่อมตรงขึ้นใต้อาคาร Sapporo TV Tower เลย! สะดวกมากโดยเฉพาะวันหิมะตก',
+                '4. แวะซื้อขนมปังร้าน Donguri (ตึก Le Trois 1F ข้างๆ TV Tower) หรือกินมื้อเที่ยงแถวห้าง Miredo / Aurora Town ก่อน 11:45 น.'
+              ],
+              tip: 'ระหว่างทางรถบัสทัวร์ใช้เวลา ~2.5–3 ชม. ควรเข้าห้องน้ำที่ชั้นใต้ดิน TV Tower และซื้อน้ำ/ขนมเตรียมขึ้นรถให้เรียบร้อย'
+            }
+          },
+          {
+            id: 'd3-3',
+            time: '11:50',
+            text: 'รวมตัวจุดขึ้นรถทัวร์ที่ Sapporo TV Tower (ชั้น 1F จุดนัดพบตาม Voucher ทัวร์)',
+            icon: 'users',
+            mapQuery: 'Sapporo TV Tower 1F'
+          },
+          {
+            id: 'd3-4',
+            time: '12:00',
+            text: 'ออกเดินทางด้วยรถบัสทัวร์ (One-Day Bus Tour — นั่งยาวสบายๆ ไม่ต้องต่อรถเอง)',
+            icon: 'bus'
+          },
+          {
+            id: 'd3-5',
+            time: '15:00',
+            text: 'Biei Farms Chiyoda / Shikisai-no-Oka (เนินหิมะพาโนรามา & เล่น Snowmobile/สไลเดอร์)',
+            icon: 'snowflake',
+            mapQuery: 'Shikisai-no-Oka Biei 四季彩の丘'
+          },
+          {
+            id: 'd3-6',
+            time: '16:15',
+            text: 'Christmas Tree (ต้นไม้กลางทุ่งหิมะอันโด่งดังแห่งบิเอะ)',
+            icon: 'trees',
+            mapQuery: 'Christmas Tree Biei クリスマスツリーの木'
+          },
+          {
+            id: 'd3-7',
+            time: '17:15',
+            text: 'Shirahige Waterfall (น้ำตกหนวดขาวสีฟ้าเทอร์ควอยซ์กลางหิมะ)',
+            icon: 'waves',
+            mapQuery: 'Shirahige Waterfall Biei 白ひげの滝'
+          },
+          {
+            id: 'd3-8',
+            time: '17:50',
+            text: 'Shirogane Blue Pond (บ่อน้ำสีฟ้า ชมเปิดไฟประดับเวลา 18:00 น.)',
+            icon: 'sparkles',
+            mapQuery: 'Shirogane Blue Pond Biei 白金青い池'
+          },
+          {
+            id: 'd3-9',
+            time: '19:10',
+            text: 'Ningle Terrace (หมู่บ้านกระท่อมไม้กลางป่าหิมะเปิดไฟโรแมนติกมาก)',
+            icon: 'home',
+            mapQuery: 'Ningle Terrace Furano ニングルテラス'
+          },
+          {
+            id: 'd3-10',
+            time: '22:30',
+            text: 'รถบัสทัวร์ส่งกลับถึงซัปโปโร (จุดลงรถ: Sapporo TV Tower หรือ JR Sapporo Station ตามทัวร์)',
+            icon: 'bus',
+            mapQuery: 'Sapporo TV Tower',
+            transit: {
+              mode: 'Subway สาย Namboku หรือ แท็กซี่ 2 คันกลับ Toyoko Inn',
+              duration: '10–15 นาที',
+              fare: 'Subway ¥210 หรือ แท็กซี่ ~¥1,000/คัน',
+              fromQuery: 'Sapporo TV Tower',
+              toQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi',
+              travelMode: 'transit',
+              steps: [
+                '1. หากรถบัสจอดส่งที่ Sapporo TV Tower: ลงทางเชื่อมใต้ดิน Exit 27 เข้าสถานี Odori Station นั่ง Subway สาย Namboku (สีเขียว) มุ่งหน้า Asabu 1 สถานี ลง Sapporo Station แล้วออก North Exit เดิน 2–3 นาทีถึงโรงแรม',
+                '2. หากหิวมื้อดึกก่อนกลับโรงแรม: นั่ง Subway ไปลง Susukino (1 สถานี) กินราเมนรอบดึก (Ramen Shingen / Ramen Yokocho) แล้วค่อยกลับโรงแรม',
+                '3. หากรถบัสจอดส่งที่สถานี JR Sapporo North Exit: เดิน 2 นาทีถึง Toyoko Inn เลย!'
+              ],
+              tip: 'คืนนี้เป็นคืนสุดท้ายที่พัก Toyoko Inn! อย่าลืมจัดกระเป๋าเตรียมเช็คเอาต์เช้าวันอาทิตย์ที่ 7 มี.ค. (และถ้าจะส่งกระเป๋าแมวดำ Takkyubin ให้แจ้งฟรอนต์ก่อน 23:00 น.)'
+            }
+          },
+          {
+            id: 'd3-11',
+            time: '23:00',
+            text: 'กลับโรงแรมและพักผ่อน (เตรียมเช็คเอาต์เช้าวันพรุ่งนี้)',
+            icon: 'bed',
+            mapQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi'
+          }
+        ],
+        restaurants: [
+          {
+            id: 'r-d3-1',
+            meal: 'ก่อนขึ้นรถทัวร์ (ซื้อขึ้นรถได้)',
+            name: 'Donguri Bakery (Odori / Le Trois)',
+            jpName: 'どんぐり 大通店',
+            specialty: 'เบเกอรี่ขวัญใจชาวซัปโปโร! ต้องลอง Chikuwa Pan (ขนมปังลูกชิ้นปลาไส้ทูน่ามาโย) และขนมปังแกงกะหรี่',
+            area: 'ตึก Le Trois ชั้น 1F ติดกับ Sapporo TV Tower (เดิน 2 นาที)',
+            price: '¥300–900',
+            groupTip: 'เปิด 10:00 น. เหมาะสุดๆ สำหรับซื้อตุนขึ้นไปกินบนรถบัสทัวร์ (มีโซนคาเฟ่นั่งกินในร้านด้วย)',
+            mapQuery: 'Donguri Odori Le Trois Sapporo どんぐり 大通店'
+          },
+          {
+            id: 'r-d3-2',
+            meal: 'มื้อเที่ยงเร็ว (ใกล้ TV Tower)',
+            name: 'Nemuro Hanamaru (miredo Odori)',
+            jpName: '回転寿司 根室花まる 大同生命札幌ビル miredo店',
+            specialty: 'ซูชิสายพาน Nemuro Hanamaru สาขาตึก miredo คุณภาพเดียวกับ Stellar Place แต่คิวสั้นกว่ามาก!',
+            area: 'ตึก miredo ชั้น 2F (เดิน 5–6 นาทีจาก TV Tower)',
+            price: '¥2,000–3,500',
+            groupTip: 'เปิด 11:00 น. แนะนำมารอ 10:50 น. กิน 45 นาทีเสร็จทันเดินไปขึ้นรถทัวร์ 11:50 น. พอดี',
+            mapQuery: 'Nemuro Hanamaru miredo Sapporo 根室花まる miredo店'
+          },
+          {
+            id: 'r-d3-3',
+            meal: 'ระหว่างทัวร์ (Ningle Terrace)',
+            name: 'Coffee House Mori no Tokei',
+            jpName: '珈琲 森の時計',
+            specialty: 'ร้านกาแฟไม้กลางป่าหิมะ (ฉากซีรีส์ญี่ปุ่น) ที่ให้ลูกค้าบดเมล็ดกาแฟเองพร้อมกินเค้ก/แกงกะหรี่ร้อนๆ',
+            area: 'เดิน 3 นาทีจาก Ningle Terrace (โรงแรม New Furano Prince)',
+            price: '¥700–1,600',
+            groupTip: 'ถ้าทัวร์ให้เวลาที่ Ningle Terrace 45–60 นาที แวะจิบกาแฟอุ่นๆ ถ่ายรูปได้ (เช็กเวลาเรียกขึ้นรถบัสให้ดี)',
+            mapQuery: 'Mori no Tokei Furano 珈琲 森の時計'
+          },
+          {
+            id: 'r-d3-4',
+            meal: 'มื้อดึกหลังกลับทัวร์ (22:30+)',
+            name: 'Ramen Shingen (Minami 6-jo)',
+            jpName: 'らーめん信玄 南6条店',
+            specialty: 'มิโซะราเมนซุปเข้มข้นหอมหวาน (Echigo Shinshu Miso) และข้าวผัดชาฮังระดับตำนาน เปิดดึกถึง 01:00 น.',
+            area: 'Susukino (เดิน 6 นาทีจากสถานี Susukino)',
+            price: '¥1,000–1,500',
+            groupTip: 'ร้านเคาน์เตอร์ คิวไหลเรื่อยๆ เหมาะกับสายราเมนที่ยังไม่เหนื่อยหลังลงรถทัวร์',
+            mapQuery: 'Ramen Shingen Minami 6-jo Sapporo らーめん信玄 南6条店'
+          },
+          {
+            id: 'r-d3-5',
+            meal: 'มื้อดึกหลังกลับทัวร์ (22:30+)',
+            name: 'Ganso Sapporo Ramen Yokocho',
+            jpName: '元祖さっぽろラーメン横丁',
+            specialty: 'ตรอกราเมนประวัติศาสตร์ย่าน Susukino รวมร้านราเมนฮอกไกโด 17 ร้าน (เช่น Haruka, Teshikaga) เปิดดึกถึงเที่ยงคืน–ตี 2',
+            area: 'Susukino (เดิน 3 นาทีจากสถานี Susukino)',
+            price: '¥1,000–1,500',
+            groupTip: 'เหมาะกับกลุ่ม 7 คน+ เพราะแยกกันเลือกร้านที่ชอบในตรอกเดียวกันได้ ไม่ต้องรอโต๊ะใหญ่ร้านเดียว!',
+            mapQuery: 'Ganso Sapporo Ramen Yokocho 元祖さっぽろラーメン横丁'
+          }
         ]
       },
       {
@@ -727,21 +1374,289 @@
         title: 'Otaru & Return — เที่ยวโอตารุ (วันแยกกลุ่มสำหรับคนต่อทริป)',
         type: 'base',
         events: [
-          { id: 'd4-1', time: '07:30', text: 'อาหารเช้าที่โรงแรม', icon: 'coffee' },
-          { id: 'd4-2', time: '08:00', text: 'เช็คเอาต์และฝากกระเป๋าที่โรงแรม', icon: 'luggage' },
-          { id: 'd4-3', time: '08:30', text: 'นั่ง JR ไป Otaru', icon: 'train-front' },
-          { id: 'd4-4', time: '09:15', text: 'ถึงสถานี Otaru', icon: 'map-pin' },
-          { id: 'd4-5', time: '09:30', text: 'Sankaku Market (ตลาดอาหารทะเล)', icon: 'fish' },
-          { id: 'd4-6', time: '10:30', text: 'Otaru Canal (คลองโอตารุ)', icon: 'camera' },
-          { id: 'd4-7', time: '11:30', text: 'Sakaimachi Street (ถนนเมืองเก่า)', icon: 'store' },
-          { id: 'd4-8', time: '12:00', text: 'กินซูชิและอาหารทะเลสด', icon: 'utensils' },
-          { id: 'd4-9', time: '13:00', text: 'Otaru Music Box Museum (พิพิธภัณฑ์กล่องดนตรี)', icon: 'music' },
-          { id: 'd4-10', time: '14:00', text: 'LeTAO (กินชีสเค้กชื่อดัง)', icon: 'cake' },
-          { id: 'd4-11', time: '15:00', text: 'นั่ง JR กลับซัปโปโร (หรือแยกตัวพักค้างคืนที่นี่)', icon: 'train-front', isSplitPoint: true },
-          { id: 'd4-12', time: '16:00', text: 'รับกระเป๋าที่โรงแรม Toyoko Inn', icon: 'luggage', isFriendOnly: true },
-          { id: 'd4-13', time: '16:30', text: '[เพื่อนจากโตเกียว] นั่ง JR ไปสนามบิน New Chitose', icon: 'train-front', isFriendOnly: true },
-          { id: 'd4-14', time: '17:30', text: '[เพื่อนจากโตเกียว] ถึงสนามบิน ซื้อของฝากและกินข้าว', icon: 'shopping-bag', isFriendOnly: true },
-          { id: 'd4-15', time: '20:00', text: '[เพื่อนจากโตเกียว] บินกลับ Haneda (ถึง 21:40 น.)', icon: 'plane-takeoff', isFriendOnly: true }
+          {
+            id: 'd4-1',
+            time: '07:30',
+            text: 'อาหารเช้าที่โรงแรม Toyoko Inn',
+            icon: 'coffee'
+          },
+          {
+            id: 'd4-2',
+            time: '08:00',
+            text: 'เช็คเอาต์และฝากกระเป๋าที่ฟรอนต์โรงแรม Toyoko Inn (หรือส่งเข้า Airbnb/รถตู้เหมาถ้าต่อทริปที่โอตารุ)',
+            icon: 'luggage',
+            mapQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi'
+          },
+          {
+            id: 'd4-3',
+            time: '08:30',
+            text: 'นั่ง JR Rapid Airport ไปเมืองโอตารุ (Otaru) — นั่งฝั่งขวาชมวิวทะเลหิมะสวยมาก!',
+            icon: 'train-front',
+            mapQuery: 'JR Otaru Station 小樽駅',
+            transit: {
+              mode: 'JR Hakodate Line — Rapid Airport (快速エアポート)',
+              duration: '33–35 นาที (ขบวน Local 48 นาที)',
+              fare: '¥800/คน (IC Card) • u-Seat +¥800–1,000',
+              fromQuery: 'JR Sapporo Station',
+              toQuery: 'JR Otaru Station',
+              travelMode: 'transit',
+              steps: [
+                '1. เดินจาก Toyoko Inn เข้าประตู North Exit ของสถานี JR Sapporo Station (2–3 นาที)',
+                '2. แตะบัตร Suica/ICOCA ผ่านเกต JR แล้วดูป้ายไฟขึ้นชานชาลาฝั่งมุ่งหน้า "Otaru (小樽方面)" (ปกติชานชาลา 1–4)',
+                '3. เลือกขึ้นขบวน "Rapid Airport (快速エアポート)" ปลายทาง Otaru จะไวที่สุด (33 นาที ออกทุก ~15–20 นาที)',
+                '4. ★ ทริคถ่ายรูป: พยายามนั่ง/ยืนฝั่งขวาของขบวนรถไฟ (หันหน้าไปทางโอตารุ) ช่วงสถานี Zenibako → Asari รถไฟวิ่งเลียบชายฝั่งทะเลหิมะอ่าวอิชิคาริสวยระดับโปสการ์ด!'
+              ],
+              tip: 'บัตร IC Card แตะได้เลยไม่ต้องซื้อตั๋วกระดาษ แต่ถ้ากลุ่ม 7 คนอยากได้ที่นั่งติดกันชัวร์ๆ ให้มาถึงชานชาลาก่อนรถออก 10 นาที'
+            }
+          },
+          {
+            id: 'd4-4',
+            time: '09:15',
+            text: 'ถึงสถานี JR Otaru (สถานีคลาสสิกตกแต่งตะเกียงน้ำมัน)',
+            icon: 'map-pin',
+            mapQuery: 'JR Otaru Station 小樽駅'
+          },
+          {
+            id: 'd4-5',
+            time: '09:30',
+            text: 'Sankaku Market (ตลาดสามเหลี่ยม — กินข้าวหน้าปลาดิบ/ปูสด/หอยเม่น)',
+            icon: 'fish',
+            mapQuery: 'Otaru Sankaku Market 小樽三角市場',
+            transit: {
+              mode: 'เดินเท้าจากสถานี JR Otaru',
+              duration: '1–2 นาที (~100 ม.)',
+              fare: 'ฟรี',
+              fromQuery: 'JR Otaru Station',
+              toQuery: 'Otaru Sankaku Market',
+              travelMode: 'walking',
+              steps: [
+                '1. เดินออกจากประตูหลักสถานี JR Otaru Station แล้วเลี้ยวซ้ายทันที',
+                '2. เดินขึ้นบันได/ทางลาดเล็กๆ ข้างสถานีแค่ 1 นาที จะเห็นซุ้มประตูตลาด Sankaku Market (三角市場) อยู่ซ้ายมือเลย',
+                '3. เดินชมปูทาราบะ/ปูขนสดๆ และเลือกร้านกินข้าวหน้าทะเล (Takeda หรือ Takino Shokudo)'
+              ],
+              tip: 'ไปถึง 09:30 น. กำลังดีมาก คิวยังไม่ยาวเท่าช่วง 11:00–13:00 น. (หากคิวร้าน Takeda ยาว ให้ลงชื่อไว้แล้วเดินชมตลาดรอ)'
+            }
+          },
+          {
+            id: 'd4-6',
+            time: '10:30',
+            text: 'Otaru Canal (คลองโอตารุ — สะพาน Asakusa-bashi มุมมหาชน)',
+            icon: 'camera',
+            mapQuery: 'Otaru Canal Asakusa Bridge 小樽運河 浅草橋',
+            transit: {
+              mode: 'เดินเท้าลงเนินตรงจากสถานี JR Otaru',
+              duration: '10 นาที (~800 ม.)',
+              fare: 'ฟรี',
+              fromQuery: 'Otaru Sankaku Market',
+              toQuery: 'Otaru Canal Asakusa Bridge',
+              travelMode: 'walking',
+              steps: [
+                '1. ออกจากตลาด Sankaku เดินกลับลงมาหน้าสถานี JR Otaru แล้วเดินตรงลงเนินตามถนนใหญ่ Chuo-dori (中央通) มุ่งหน้าทิศตะวันออก (เห็นทะเลอยู่สุดถนน)',
+                '2. เดินตรงอย่างเดียว ~800 ม. ผ่านทางรถไฟเก่า Temiya Line (แวะถ่ายรูปได้) จนสุดถนนจะชนคลอง Otaru Canal',
+                '3. เลี้ยวขวาเดินเลียบคลองอีก 2 นาทีถึงสะพาน "Asakusa-bashi (浅草橋)" ซึ่งเป็นมุมถ่ายรูปคลอง+โกดังอิฐที่สวยและดังที่สุด'
+              ],
+              tip: 'ถนนลงเนินจากสถานี Otaru ในหน้าหนาวอาจลื่นมาก! เดินช้าๆ ก้าวสั้นๆ หรือใช้แผ่นกันลื่นติดรองเท้า'
+            }
+          },
+          {
+            id: 'd4-7',
+            time: '11:30',
+            text: 'Sakaimachi Street (ถนนเมืองเก่า — เครื่องแก้ว Kitaichi Glass, คาเฟ่, ของฝาก)',
+            icon: 'store',
+            mapQuery: 'Sakaimachi Hondori Street Otaru 堺町通り',
+            transit: {
+              mode: 'เดินเท้าจากคลองโอตารุเข้าถนน Sakaimachi',
+              duration: '5 นาที (~350 ม.)',
+              fare: 'ฟรี',
+              fromQuery: 'Otaru Canal Asakusa Bridge',
+              toQuery: 'Sakaimachi Hondori Street Otaru',
+              travelMode: 'walking',
+              steps: [
+                '1. จากสะพาน Asakusa-bashi เดินข้ามถนนใหญ่ (ถนน Rinkosen) เข้าซอยฝั่งโกดังหินทางทิศใต้',
+                '2. เดิน 3–5 นาทีจะเข้าสู่ต้นถนนคนเดิน "Sakaimachi Hondori Street (堺町通り)" (ยาว ~900 ม. เดินช้อปเพลินๆ ยาวไปจนถึงแยกนาฬิกาไอน้ำ)',
+                '3. แวะจุดห้ามพลาดระหว่างทาง: Kitaichi Glass (คาเฟ่ตะเกียงน้ำมัน 167 ดวง Kitaichi Hall), Rokkatei, Kitakaro (ชูครีมอร่อยมาก!), Snoopy Village'
+              ]
+            }
+          },
+          {
+            id: 'd4-8',
+            time: '12:00',
+            text: 'กินซูชิและอาหารทะเลสด (ถนน Sushiya-dori หรือ ริมคลองโอตารุ)',
+            icon: 'utensils',
+            mapQuery: 'Otaru Masazushi Main Shop おたる政寿司 本店'
+          },
+          {
+            id: 'd4-9',
+            time: '13:00',
+            text: 'Otaru Music Box Museum (พิพิธภัณฑ์กล่องดนตรี & นาฬิกาไอน้ำเป่าทุก 15 นาที)',
+            icon: 'music',
+            mapQuery: 'Otaru Music Box Museum Main Building 小樽オルゴール堂 本館',
+            transit: {
+              mode: 'เดินต่อจนสุดถนน Sakaimachi (แยก Marchen Crossroads)',
+              duration: '8–10 นาทีจากกลางถนน',
+              fare: 'ฟรี',
+              fromQuery: 'Sakaimachi Hondori Street Otaru',
+              toQuery: 'Otaru Music Box Museum Main Building',
+              travelMode: 'walking',
+              steps: [
+                '1. เดินตรงไปเรื่อยๆ ตามถนน Sakaimachi Street จนถึงห้าแยกวงเวียน "Marchen Crossroads (メルヘン交差点)"',
+                '2. อาคารอิฐแดงหลังใหญ่ตรงหัวมุมคือ Otaru Music Box Museum Main Building มีนาฬิกาไอน้ำโบราณหน้าประตู (เป่าไอน้ำและเสียงเพลงทุกๆ 15 นาที!)'
+              ]
+            }
+          },
+          {
+            id: 'd4-10',
+            time: '14:00',
+            text: 'LeTAO Main Store (กินชีสเค้ก Double Fromage & จิบชาชั้น 2 วิวห้าแยก)',
+            icon: 'cake',
+            mapQuery: 'LeTAO Main Store Otaru ルタオ 本店',
+            transit: {
+              mode: 'เดินข้ามถนน 1 นาทีจากพิพิธภัณฑ์กล่องดนตรี',
+              duration: '1 นาที',
+              fare: 'ฟรี',
+              fromQuery: 'Otaru Music Box Museum Main Building',
+              toQuery: 'LeTAO Main Store Otaru',
+              travelMode: 'walking',
+              steps: [
+                '1. เดินข้ามถนนตรงห้าแยก Marchen Crossroads มาฝั่งตรงข้ามเยื้องๆ กันจะเจอหอคอย LeTAO Main Store (ルタオ 本店)',
+                '2. ชั้น 1 ขายของฝาก (มีให้ชิมช็อกโกแลต) ชั้น 2 เป็นคาเฟ่เสิร์ฟ Miracle Mouth-Melt Set ชีสเค้กสด (ขึ้นไปรับบัตรคิวก่อนถ้าคนเยอะ) และชั้นบนสุดมีจุดชมวิวหอคอยขึ้นฟรี!'
+              ]
+            }
+          },
+          {
+            id: 'd4-11',
+            time: '15:00',
+            text: 'นั่ง JR กลับซัปโปโรจากสถานี Minami-Otaru (ใกล้ LeTAO มาก ไม่ต้องเดินย้อน!) หรือแยกตัวค้างคืนที่นี่',
+            icon: 'train-front',
+            isSplitPoint: true,
+            mapQuery: 'JR Minami-Otaru Station 南小樽駅',
+            transit: {
+              mode: 'เดิน 7 นาทีไปสถานี JR Minami-Otaru → JR Rapid Airport กลับซัปโปโร',
+              duration: 'เดิน 7 นาที + JR 30 นาที',
+              fare: '¥800/คน (IC Card)',
+              fromQuery: 'LeTAO Main Store Otaru',
+              toQuery: 'JR Minami-Otaru Station',
+              travelMode: 'walking',
+              steps: [
+                '1. ★ ทริคประหยัดแรง: จากห้าแยก LeTAO ไม่ต้องเดินย้อนกลับไปสถานี Otaru (ไกล 20 นาที)! ให้เดินขึ้นเนินไปทางทิศตะวันตกเฉียงใต้ ~7 นาที (~500 ม.) ไปขึ้นที่สถานี "JR Minami-Otaru Station (南小樽駅)" แทน!',
+                '2. แตะ IC Card ผ่านเกต ขึ้นชานชาลาฝั่งมุ่งหน้า "Sapporo / New Chitose Airport (札幌・新千歳空港方面)"',
+                '3. ขึ้นขบวน Rapid Airport นั่งแค่ 30 นาทีถึง JR Sapporo Station (15:40–15:50 น.)'
+              ],
+              tip: 'ขบวน Rapid Airport จอดทุกขบวนที่สถานี Minami-Otaru! กลุ่ม 7 คนถ้ามีผู้สูงอายุหรือเหนื่อยแล้ว เรียกแท็กซี่ 2 คันจากหน้า LeTAO ไปสถานี Otaru ก็ได้ (~5 นาที ¥900/คัน)'
+            }
+          },
+          {
+            id: 'd4-12',
+            time: '16:00',
+            text: 'รับกระเป๋าที่โรงแรม Toyoko Inn Sapporo Station North Exit',
+            icon: 'luggage',
+            isFriendOnly: true,
+            mapQuery: 'Toyoko Inn Hokkaido Sapporo-eki Kita-guchi'
+          },
+          {
+            id: 'd4-13',
+            time: '16:30',
+            text: '[เพื่อนจากโตเกียว] นั่ง JR Rapid Airport ไปสนามบิน New Chitose (37 นาที)',
+            icon: 'train-front',
+            isFriendOnly: true,
+            mapQuery: 'New Chitose Airport Domestic Terminal',
+            transit: {
+              mode: 'JR Rapid Airport (Sapporo → New Chitose Airport)',
+              duration: '37 นาที (ออกทุก 12 นาที)',
+              fare: '¥1,230/คน (IC Card)',
+              fromQuery: 'JR Sapporo Station',
+              toQuery: 'New Chitose Airport Station',
+              travelMode: 'transit',
+              steps: [
+                '1. เดินจาก Toyoko Inn เข้าประตู North Exit ของ JR Sapporo Station (2–3 นาที)',
+                '2. แตะบัตร IC Card ขึ้นชานชาลาฝั่งมุ่งหน้า New Chitose Airport (ปกติชานชาลา 5 หรือ 6)',
+                '3. นั่งสุดสายลง New Chitose Airport Station (37 นาที) ขึ้นลิฟต์ไปชั้น 2F Domestic Terminal'
+              ]
+            }
+          },
+          {
+            id: 'd4-14',
+            time: '17:30',
+            text: '[เพื่อนจากโตเกียว] ถึงสนามบิน New Chitose ซื้อของฝากและกินข้าว (Ramen Dojo ชั้น 3F)',
+            icon: 'shopping-bag',
+            isFriendOnly: true,
+            mapQuery: 'Hokkaido Ramen Dojo New Chitose Airport'
+          },
+          {
+            id: 'd4-15',
+            time: '20:00',
+            text: '[เพื่อนจากโตเกียว] บินกลับ Haneda (ถึง 21:40 น.)',
+            icon: 'plane-takeoff',
+            isFriendOnly: true
+          }
+        ],
+        restaurants: [
+          {
+            id: 'r-d4-1',
+            meal: 'มื้อเช้า–สาย (Sankaku Market)',
+            name: 'Aji-dokoro Takeda (Takeda Sengyoten)',
+            jpName: '味処たけだ 三角市場',
+            specialty: 'ร้านข้าวหน้าทะเลสดชื่อดังที่สุดในตลาดสามเหลี่ยม ปูสด หอยเม่น ไข่ปลาแซลมอน วัตถุดิบสดตรงจากร้านขายปลาข้างๆ',
+            area: 'ในตลาด Sankaku Market (เดิน 1 นาทีจากสถานี JR Otaru)',
+            price: '¥2,200–4,200',
+            groupTip: 'เขียนชื่อรอคิวหน้าเคาน์เตอร์ได้เลย มีห้องนั่งด้านในรับกลุ่มได้ดีแต่แนะนำไปถึง 09:30 น. ก่อนคนแน่น',
+            mapQuery: 'Aji-dokoro Takeda Otaru 味処たけだ 三角市場'
+          },
+          {
+            id: 'r-d4-2',
+            meal: 'มื้อเช้า–สาย (Sankaku Market)',
+            name: 'Takino Shokudo (Takinami Shokudo)',
+            jpName: '滝波食堂 三角市場',
+            specialty: 'เมนูเด็ด "Wagamama-don" เลือกจับคู่หน้าทะเลสด 3–4 อย่างเองได้ตามใจ + ซุปปูร้อนๆ',
+            area: 'ในตลาด Sankaku Market (อยู่ตรงข้าม/ใกล้ร้าน Takeda)',
+            price: '¥2,200–3,800',
+            groupTip: 'เป็นอีกตัวเลือกยอดฮิตในตลาดเดียวกัน ถ้าคิวร้าน Takeda ยาวเช็กคิวร้านนี้เทียบได้เลย',
+            mapQuery: 'Takinami Shokudo Otaru 滝波食堂 三角市場'
+          },
+          {
+            id: 'r-d4-3',
+            meal: 'มื้อกลางวัน (ซูชิระดับตำนาน)',
+            name: 'Otaru Masazushi Main Shop',
+            jpName: 'おたる政寿司 本店',
+            specialty: 'ร้านซูชิอันดับ 1 บนถนน Sushiya-dori เปิดมากว่า 80 ปี เด่นเรื่องหอยเม่น หมึกสด และคอร์สซูชิโอตารุ',
+            area: 'ถนน Sushiya-dori (เดิน 5 นาทีจากคลองโอตารุ)',
+            price: '¥3,500–6,500',
+            groupTip: '★ มีโต๊ะใหญ่และห้องส่วนตัวชั้นบน จองล่วงหน้าผ่านเว็บได้ เหมาะกับกลุ่ม 7 คน+ ที่อยากกินซูชิพรีเมียมพร้อมกัน',
+            mapQuery: 'Otaru Masazushi Main Shop おたる政寿司 本店'
+          },
+          {
+            id: 'r-d4-4',
+            meal: 'มื้อกลางวัน (ซูชิสายพาน)',
+            name: 'Kaitenzushi Waraku (Otaru)',
+            jpName: '回転寿司 和楽 小樽店',
+            specialty: 'ซูชิสายพานคุณภาพสูงในโกดังหินเก่าใกล้คลองโอตารุ ราคาจับต้องได้ วัตถุดิบสดมาก',
+            area: 'ใกล้คลองโอตารุ (เดิน 4 นาทีจากสะพาน Asakusa-bashi)',
+            price: '¥2,000–3,500',
+            groupTip: 'โต๊ะบูธกว้างนั่งสบายและรับกลุ่ม 7 คน+ ได้ง่ายกว่าซูชิร้านเล็กในซอย',
+            mapQuery: 'Kaitenzushi Waraku Otaru 回転寿司 和楽 小樽店'
+          },
+          {
+            id: 'r-d4-5',
+            meal: 'ของหวาน / คาเฟ่',
+            name: 'LeTAO Main Store (Cafe 2F)',
+            jpName: 'ルタオ 本店',
+            specialty: 'ชีสเค้ก Double Fromage เสิร์ฟแบบสด (ไม่แช่แข็ง) + ชาดอกไม้และซอฟต์ครีมนมฮอกไกโด',
+            area: 'ห้าแยก Marchen Crossroads ตรงข้าม Music Box Museum',
+            price: '¥1,000–1,600',
+            groupTip: 'ชั้น 2 เป็นคาเฟ่ กลุ่ม 7 คนอาจต้องแยก 2 โต๊ะ หรือซื้อซอฟต์ครีม/ชีสเค้กชิ้นที่ตึกข้างๆ (LeTAO Pathos) ซึ่งร้านใหญ่กว่ามาก!',
+            mapQuery: 'LeTAO Main Store Otaru ルタオ 本店'
+          },
+          {
+            id: 'r-d4-6',
+            meal: 'มื้อเย็น (ถ้าอยู่ต่อโอตารุ)',
+            name: 'Wakadori Jidai Naruto Main Shop',
+            jpName: '若鶏時代 なると 本店',
+            specialty: 'ไก่ทอดครึ่งตัวหนังกรอบเนื้อฉ่ำระดับตำนานของเมืองโอตารุ + ซูชิ/ซังงิ (ไก่ทอดฮอกไกโด)',
+            area: 'เดิน 7 นาทีจากสถานี JR Otaru',
+            price: '¥1,200–2,000',
+            groupTip: 'ร้านใหญ่มาก (200+ ที่นั่ง!) กลุ่ม 7–10 คนเดินเข้าไปนั่งรวมกันได้สบายๆ ราคาคุ้มสุดๆ',
+            mapQuery: 'Wakadori Jidai Naruto Main Shop Otaru 若鶏時代 なると 本店'
+          }
         ]
       }
     ];
@@ -1274,6 +2189,509 @@
       }
     ];
 
+    const SCENARIO_GUIDES = {
+      noboribetsu: {
+        transit: {
+          mode: 'JR Hokuto/Suzuran + Donan Bus (หรือ เหมารถตู้รับหน้า Airbnb)',
+          duration: 'JR 1 ชม. 15 นาที + บัส 15 นาที',
+          fare: 'JR ~¥4,700 + บัส ¥350 (หรือ Area Pass ¥10,000)',
+          fromQuery: 'JR Sapporo Station',
+          toQuery: 'Noboribetsu Onsen Jigokudani',
+          travelMode: 'transit',
+          steps: [
+            '1. [วิธี JR] จาก JR Sapporo Station ขึ้นขบวน Limited Express Hokuto หรือ Suzuran (จองที่นั่งระบุหมายเลขล่วงหน้า) ลงสถานี JR Noboribetsu Station (~1 ชม. 15 นาที)',
+            '2. เดินออกจากสถานี JR Noboribetsu จะเจอป้ายรถบัส Donan Bus ด้านหน้าทันที ขึ้นสายไป "Noboribetsu Onsen (登別温泉)" (~15 นาที ¥350 แตะ IC Card ได้)',
+            '3. ลงป้ายสุดท้าย Noboribetsu Onsen Terminal แล้วเดินตามถนน Gokuraku-dori ขึ้นไปอีก 5–8 นาทีถึงหุบเขานรก Jigokudani',
+            '4. [วิธีเหมารถตู้ 7 คน+] นัดรถตู้รับหน้าบ้านพัก Airbnb ซัปโปโร 08:30 น. วิ่งทางด่วนตรงถึงลานจอด Jigokudani (~1 ชม. 30 นาที) ไม่ต้องต่อบัส!'
+          ],
+          tip: 'วันกลับไปสนามบิน (อ. 9 มี.ค.): นั่ง Donan Bus ลง JR Noboribetsu → ขึ้น JR Hokuto ลง Minami-Chitose (40 นาที) → ต่อ JR Rapid Airport 1 สถานี (3 นาที) เข้าสนามบิน CTS'
+        },
+        restaurants: [
+          {
+            id: 'r-nb-1',
+            meal: 'มื้อกลางวัน / เย็น',
+            name: 'Onsen Ichiba (Noboribetsu)',
+            jpName: '温泉市場 登別温泉',
+            specialty: 'ซีฟู้ดสดและข้าวหน้าปลาดิบ/ปูย่างเตาถ่านกลางเมืองออนเซ็น เมนูเด็ด: หอยเชลล์ย่างเนยและข้าวหน้าหอยเม่น',
+            area: 'ถนนคนเดิน Gokuraku-dori (เดิน 2 นาทีจากป้ายรถบัส)',
+            price: '¥2,000–3,800',
+            groupTip: 'มีโต๊ะใหญ่รองรับกลุ่ม 7 คนได้ แนะนำไปก่อนเที่ยงเล็กน้อยเพราะคิวจะแน่นช่วง 12:00–13:30 น.',
+            mapQuery: 'Onsen Ichiba Noboribetsu 温泉市場 登別'
+          },
+          {
+            id: 'r-nb-2',
+            meal: 'มื้อกลางวัน',
+            name: 'Ajinodaio Jigoku Ramen',
+            jpName: '味の大王 登別温泉店',
+            specialty: 'ราเมนหุบเขานรก (Jigoku Ramen) ซุปมิโซะเผ็ดร้อนเลือกความเผ็ดได้ 0–10 ระดับ อุ่นร่างกายกลางหิมะสุดๆ',
+            area: 'ถนน Gokuraku-dori (เดิน 5 นาทีจาก Jigokudani)',
+            price: '¥1,100–1,500',
+            groupTip: 'ร้านขนาดกลาง มีโต๊ะ 4 ที่และเคาน์เตอร์ กินไว หมุนโต๊ะเร็ว',
+            mapQuery: 'Ajinodaio Noboribetsu Onsen 味の大王 登別温泉店'
+          },
+          {
+            id: 'r-nb-3',
+            meal: 'มื้อกลางวัน',
+            name: 'Sobadokoro Fukuan',
+            jpName: 'そば処 福庵 登別温泉',
+            specialty: 'โซบะเส้นสดทำมือและเทมปุระกุ้ง-ผักกรอบๆ กินแบบร้อนหรือเย็นก็อร่อย บรรยากาศญี่ปุ่นดั้งเดิม',
+            area: 'ถนน Gokuraku-dori ใกล้หอนาฬิกา Enma-do',
+            price: '¥1,200–1,800',
+            groupTip: 'เหมาะสำหรับคนในกลุ่มที่ไม่กินอาหารทะเลดิบหรือไม่อยากกินเผ็ด',
+            mapQuery: 'Sobadokoro Fukuan Noboribetsu そば処 福庵 登別'
+          }
+        ]
+      },
+      'otaru-yoichi': {
+        transit: {
+          mode: 'JR Hakodate Line (Otaru ↔ Yoichi) + JR Rapid Airport ตรงสนามบิน',
+          duration: 'Otaru → Yoichi 25 นาที | Otaru → CTS 75 นาที',
+          fare: 'Otaru–Yoichi ¥540/เที่ยว • Otaru–CTS ¥1,910 (IC Card)',
+          fromQuery: 'JR Otaru Station',
+          toQuery: 'Nikka Whisky Yoichi Distillery',
+          travelMode: 'transit',
+          steps: [
+            '1. [Day 5 ไป Yoichi] เดินมาสถานี JR Otaru ขึ้นรถไฟสาย Hakodate Line ฝั่งมุ่งหน้า Kutchan / Oshamambe นั่ง 25 นาที ลงสถานี JR Yoichi Station (余市駅) — รถออกไม่ถี่ (ชม. ละ 1 ขบวน) เช็กรอบก่อนออก!',
+            '2. ออกจากสถานี JR Yoichi เดินตรงไปทางซ้ายแค่ 3 นาที (~250 ม.) จะเห็นกำแพงอิฐแดงของโรงกลั่น Nikka Whisky Yoichi Distillery ชัดเจนมาก',
+            '3. [Day 6 กลับสนามบิน CTS] ขึ้น JR Rapid Airport จากสถานี JR Otaru (รอบ 07:45 น.) นั่งยาวต่อเดียว 75 นาที ไม่ต้องเปลี่ยนขบวน ถึงสถานี New Chitose Airport Station ~09:05 น.!'
+          ],
+          tip: 'อย่าลืมจองทัวร์โรงกลั่น Nikka Whisky Yoichi ล่วงหน้าออนไลน์ (เปิดจองล่วงหน้า 1 เดือน เต็มเร็วมาก!) และร้าน Kakizaki Shoten อยู่หน้าสถานี Yoichi เดิน 1 นาที'
+        },
+        restaurants: [
+          {
+            id: 'r-oy-1',
+            meal: 'มื้อกลางวัน (Yoichi)',
+            name: 'Kakizaki Shoten Kaisen Kobo',
+            jpName: '柿崎商店 海鮮工房',
+            specialty: 'ร้านข้าวหน้าทะเลสดในตำนานเมืองโยอิจิ ราคาถูกกว่าซัปโปโรเกือบครึ่ง! ข้าวหน้าหอยเม่น/อิคุระ/ปูสดแน่นชาม',
+            area: 'ชั้น 2 ตรงข้ามสถานี JR Yoichi (เดิน 1 นาทีจากสถานี / 3 นาทีจาก Nikka)',
+            price: '¥1,500–3,000',
+            groupTip: 'เปิด 10:00 น. แนะนำกลุ่ม 7 คนไปถึง 11:15–11:30 น. ก่อนคิวยาว (ชั้น 1 เป็นซูเปอร์มาร์เก็ตขายของทะเลสดซื้อกลับ Airbnb ได้ด้วย!)',
+            mapQuery: 'Kakizaki Shoten Kaisen Kobo Yoichi 柿崎商店 海鮮工房'
+          },
+          {
+            id: 'r-oy-2',
+            meal: 'มื้อเย็น (Otaru — กลุ่ม 7 คน+)',
+            name: 'Wakadori Jidai Naruto Main Shop',
+            jpName: '若鶏時代 なると 本店',
+            specialty: 'ไก่ทอดครึ่งตัวหนังกรอบสูตรเด็ดเมืองโอตารุ + เซ็ตซูชิและซังงิ',
+            area: 'เดิน 7 นาทีจากสถานี JR Otaru',
+            price: '¥1,200–2,000',
+            groupTip: 'ร้านใหญ่มาก (200+ ที่นั่ง) เหมาะกับกลุ่ม 7–10 คนสุดๆ หรือซื้อไก่ทอดกลับไปปาร์ตี้ที่บ้านพัก Airbnb ได้',
+            mapQuery: 'Wakadori Jidai Naruto Main Shop Otaru 若鶏時代 なると 本店'
+          },
+          {
+            id: 'r-oy-3',
+            meal: 'มื้อเย็น / นั่งชิลล์ (Otaru)',
+            name: 'Otaru Beer Warehouse No.1',
+            jpName: '小樽倉庫No.1 (小樽ビール)',
+            specialty: 'โรงเบียร์คราฟต์สไตล์เยอรมันในโกดังหินริมคลองโอตารุ พร้อมไส้กรอกเยอรมัน ขาหมู และไก่ทอด',
+            area: 'ริมคลองโอตารุ (เดิน 3 นาทีจากสะพาน Asakusa-bashi)',
+            price: '¥2,000–3,500',
+            groupTip: '★ โต๊ะไม้ยาวแบบเยอรมัน รองรับกลุ่ม 7–10 คนนั่งรวมกันได้สบายมาก บรรยากาศริมคลองตอนกลางคืนสุดยอด!',
+            mapQuery: 'Otaru Beer Warehouse No.1 小樽倉庫No.1'
+          }
+        ]
+      },
+      asahikawa: {
+        transit: {
+          mode: 'JR Limited Express Lilac / Kamui + บัส/แท็กซี่ไปสวนสัตว์',
+          duration: 'JR 1 ชม. 25 นาที | สวนสัตว์ 35–40 นาที',
+          fare: 'Sapporo–Furano Area Pass 4 วัน ¥10,000 (คุ้มกว่าซื้อเดี่ยว!)',
+          fromQuery: 'JR Sapporo Station',
+          toQuery: 'Asahiyama Zoo Asahikawa',
+          travelMode: 'transit',
+          steps: [
+            '1. จาก JR Sapporo Station ขึ้น JR Limited Express Lilac หรือ Kamui (ชานชาลา 2–4) นั่ง 1 ชม. 25 นาที ลงสถานี JR Asahikawa Station (旭川駅)',
+            '2. [Day 5 ไปสวนสัตว์อาซาฮิยามะ] ขึ้นรถบัส Asahikawa Denkikido สาย 41 หรือ 47 ที่ป้ายหมายเลข 6 หน้าสถานี JR Asahikawa (40 นาที ¥500) — หรือกลุ่ม 7 คนเรียกแท็กซี่ 2 คันจากที่พัก (~25 นาที ~¥4,000/คัน หาร 7 คนตก ~¥1,150/คน สบายกว่ามาก!)',
+            '3. ไปถึงหน้าประตูสวนสัตว์ก่อนเปิด 10:30 น. แล้วเดินตรงไปเส้นทางพาเหรดเพนกวินรอบ 11:00 น. ทันที!'
+          ],
+          tip: 'วันกลับ อ. 9 มี.ค. ไฟลต์ XJ621 ออก 11:55 น.: ต้องขึ้น JR รอบเช้าสุด 06:30 น. จาก Asahikawa → เปลี่ยนที่ Sapporo → CTS (ถึง ~09:15 น.) หรือย้ายมานอนซัปโปโรคืนวันจันทร์จะสบายกว่า'
+        },
+        restaurants: [
+          {
+            id: 'r-ak-1',
+            meal: 'มื้อเย็น (ห้ามพลาด — กลุ่ม 7 คน+)',
+            name: 'Jingisukan Daikokuya (Asahikawa Main)',
+            jpName: '成吉思汗 大黒屋 旭川本店',
+            specialty: 'เนื้อแกะย่างเจงกิสข่านอันดับ 1 ของเมืองอาซาฮิคาวะ! เนื้อแกะสดนุ่มมาก ไม่มีกลิ่นสาบเลย',
+            area: 'เดิน 10 นาทีจากสถานี JR Asahikawa (ย่าน Sanrokugai)',
+            price: '¥3,000–4,500',
+            groupTip: '★ มีตึก 5-chome แยกและรับจองล่วงหน้าผ่านเว็บ (TableCheck) แนะนำจองล่วงหน้าสำหรับ 7 คน+ เพราะ Walk-in คิวยาวมาก!',
+            mapQuery: 'Jingisukan Daikokuya Asahikawa 成吉思汗 大黒屋 旭川本店'
+          },
+          {
+            id: 'r-ak-2',
+            meal: 'มื้อเที่ยง / เย็น (ราเมน)',
+            name: 'Asahikawa Ramen Aoba (Main Shop)',
+            jpName: '旭川らぅめん青葉 本店',
+            specialty: 'ราเมนโชยุอาซาฮิคาวะเจ้าเก่าแก่ตั้งแต่ปี 1947 น้ำซุปกระดูกหมูผสมปลาแห้งหอมกลมกล่อม',
+            area: 'เดิน 7 นาทีจากสถานี JR Asahikawa',
+            price: '¥950–1,300',
+            groupTip: 'ร้านเล็กสไตล์ดั้งเดิม กลุ่ม 7 คนอาจต้องแยกนั่ง 2 รอบหรือแวะไปกินที่ Asahikawa Ramen Village ซึ่งมี 8 ร้านดังรวมกัน',
+            mapQuery: 'Asahikawa Ramen Aoba Main Shop 旭川らぅめん青葉 本店'
+          },
+          {
+            id: 'r-ak-3',
+            meal: 'มื้อเที่ยง / เย็น (ราเมน)',
+            name: 'Ramen Santoka (Asahikawa Main)',
+            jpName: 'らーめん山頭火 旭川本店',
+            specialty: 'สาขาแรกต้นตำรับของราเมน Santoka! เด่นเรื่อง Shio Ramen (ซุปเกลือเคี่ยวกระดูกหมูเข้มข้น) และหมู Toroniku',
+            area: 'เดิน 3 นาทีจากสถานี JR Asahikawa (ใกล้มาก!)',
+            price: '¥1,100–1,600',
+            groupTip: 'อยู่ติดสถานีและใกล้ Aeon Mall เดินง่ายมากในวันหิมะตก',
+            mapQuery: 'Ramen Santoka Asahikawa Main らーめん山頭火 旭川本店'
+          }
+        ]
+      },
+      sounkyo: {
+        transit: {
+          mode: 'JR → Asahikawa + รถรับส่งฟรีโรงแรมโซอุนเคียว (หรือ เหมารถตู้)',
+          duration: 'JR 1 ชม. 25 นาที + รถบัส/รถตู้ 1 ชม. 15 นาที',
+          fare: 'JR Area Pass ¥10,000 + Shuttle โรงแรมฟรี (ต้องจอง)',
+          fromQuery: 'JR Asahikawa Station',
+          toQuery: 'Sounkyo Onsen Ice Waterfall Festival',
+          travelMode: 'transit',
+          steps: [
+            '1. นั่ง JR จากสนามบิน/ซัปโปโร ไปลงสถานี JR Asahikawa Station',
+            '2. ขึ้นรถรับส่งฟรีของโรงแรมโซอุนเคียว (Choyo Resort / Sounkaku ฯลฯ) หน้าสถานี JR Asahikawa (ต้องจองล่วงหน้า 2–3 สัปดาห์) หรือขึ้น Dohoku Bus สาย Sounkyo (1 ชม. 50 นาที ¥2,100)',
+            '3. เดินจากโรงแรมในหุบเขาโซอุนเคียว 5–10 นาทีถึงลานเทศกาลน้ำตกน้ำแข็ง Sounkyo Ice Waterfall Festival (เปิดไฟ 17:00–21:30 น.)'
+          ],
+          tip: 'เทศกาลน้ำตกน้ำแข็งปิดวันอาทิตย์ที่ 7 มี.ค. 2027 — ต้องเลือกแผนนี้แบบ "ต่อก่อนทริป (2–4 มี.ค.)" เท่านั้น!'
+        },
+        restaurants: [
+          {
+            id: 'r-sk-1',
+            meal: 'มื้อกลางวัน (Sounkyo)',
+            name: 'Beer Grill Canyon',
+            jpName: 'ビアグリルキャニオン 層雲峡',
+            specialty: 'ร้านอาหารบรรยากาศอบอุ่นในหุบเขาโซอุนเคียว เด่นเรื่องพิซซ่าเตาอบ สเต็กหมูฮอกไกโด และเบียร์ท้องถิ่น',
+            area: 'ใจกลางหมู่บ้าน Sounkyo Onsen (เดิน 3 นาทีจากกระเช้า Kurodake)',
+            price: '¥1,300–2,500',
+            groupTip: 'ในหุบเขาโซอุนเคียวร้านอาหารกลางวันมีน้อยมาก ร้านนี้โต๊ะกว้างนั่งสบายสำหรับกลุ่ม 7 คน',
+            mapQuery: 'Beer Grill Canyon Sounkyo ビアグリルキャニオン'
+          },
+          {
+            id: 'r-sk-2',
+            meal: 'มื้อกลางวัน (Sounkyo)',
+            name: 'Sounkyo Ramen Tozan-ken',
+            jpName: '登山軒 層雲峡',
+            specialty: 'ร้านราเมนท้องถิ่นเก่าแก่ของโซอุนเคียว ซุปมิโซะร้อนๆ ช่วยคลายหนาวหลังลงจากกระเช้า Kurodake',
+            area: 'ถนนหลัก Sounkyo Onsen',
+            price: '¥950–1,300',
+            groupTip: 'ร้านเล็กสไตล์ครอบครัว มีทั้งราเมนและข้าวหน้าหมูทอด',
+            mapQuery: 'Tozanken Sounkyo Ramen 登山軒 層雲峡'
+          },
+          {
+            id: 'r-sk-3',
+            meal: 'มื้อเย็น (คืนที่ 2 ในอาซาฮิคาวะ)',
+            name: 'Ramen Santoka Asahikawa Main',
+            jpName: 'らーめん山頭火 旭川本店',
+            specialty: 'ราเมนซุปเกลือ Shio ต้นตำรับแห่งอาซาฮิคาวะ ใกล้สถานี JR',
+            area: 'เดิน 3 นาทีจากสถานี JR Asahikawa',
+            price: '¥1,100–1,600',
+            groupTip: 'กินง่าย อุ่นท้อง และใกล้โซนที่พัก Airbnb อาซาฮิคาวะ',
+            mapQuery: 'Ramen Santoka Asahikawa Main らーめん山頭火 旭川本店'
+          }
+        ]
+      },
+      toya: {
+        transit: {
+          mode: 'JR Hokuto + Donan Bus (หรือ เหมารถตู้จากซัปโปโร)',
+          duration: 'JR 1 ชม. 50 นาที + บัส 15 นาที (รถตู้ ~2 ชม.)',
+          fare: 'JR ~¥6,500 + บัส ¥400 (หรือ เหมารถตู้หาร 7 คน)',
+          fromQuery: 'JR Sapporo Station',
+          toQuery: 'Toyako Onsen Hokkaido',
+          travelMode: 'transit',
+          steps: [
+            '1. [วิธีแนะนำสำหรับ 7 คน+] เหมารถตู้รับจากหน้า Airbnb ซัปโปโร 08:30 น. วิ่งตรงไปกระเช้า Mt. Usu / Showa-shinzan (~2 ชม.) แล้วต่อริมทะเลสาบโทยะ ไม่ต้องรอรอบรถบัส!',
+            '2. [วิธี JR] ขึ้น JR Limited Express Hokuto จาก Sapporo → ลง JR Toya Station (1 ชม. 50 นาที) แล้วต่อ Donan Bus หน้าสถานีเข้า Toyako Onsen (15 นาที ¥400)',
+            '3. จาก Toyako Onsen ไปกระเช้าภูเขาไฟอุสุ (Mt. Usu Ropeway / Showa-shinzan) นั่ง Donan Bus อีก 15 นาที หรือเรียกแท็กซี่ 2 คัน (~10 นาที)'
+          ],
+          tip: '⚠️ บัสจาก JR Toya Station เข้าเมืองออนเซ็นรอบค่ำหมดเร็ว (~19:30 น.) จึงแนะนำพักซัปโปโรคืนอาทิตย์แล้วออกเช้าวันจันทร์แทน!'
+        },
+        restaurants: [
+          {
+            id: 'r-ty-1',
+            meal: 'มื้อกลางวัน / เย็น',
+            name: 'Restaurant Boyotei (Lake Toya)',
+            jpName: '望羊蹄 洞爺湖温泉',
+            specialty: 'ร้านอาหารสไตล์ตะวันตก-ญี่ปุ่นเก่าแก่ตั้งแต่ปี 1946 เมนูเด็ด: แฮมเบิร์กกระทะร้อนและซุปข้าวโพดฮอกไกโด',
+            area: 'ถนนหลัก Toyako Onsen (เดิน 2 นาทีจากริมทะเลสาบ)',
+            price: '¥1,500–2,800',
+            groupTip: 'ร้านกว้าง บรรยากาศคลาสสิก รองรับกลุ่ม 7 คน+ ได้สบายๆ',
+            mapQuery: 'Boyotei Lake Toya 望羊蹄 洞爺湖'
+          },
+          {
+            id: 'r-ty-2',
+            meal: 'มื้อกลางวัน (วิวทะเลสาบ)',
+            name: 'Wakasaimo Honpo — Restaurant Sendouan',
+            jpName: 'わかさいも本舗 洞爺湖本店 仙堂庵',
+            specialty: 'ชั้น 1 ขายขนมดัง Wakasaimo ส่วนชั้น 2 เป็นร้านอาหารวิวทะเลสาบโทยะแบบพาโนรามา มีเซ็ตคามาเมชิหอยเชลล์และปู',
+            area: 'ริมทะเลสาบ Toyako Onsen (ใกล้ท่าเรือล่องทะเลสาบ)',
+            price: '¥1,600–3,000',
+            groupTip: '★ วิวสวยและโต๊ะเยอะมาก เหมาะกับกลุ่มใหญ่ 7–10 คนสุดๆ!',
+            mapQuery: 'Wakasaimo Honpo Lake Toya わかさいも本舗 洞爺湖本店'
+          },
+          {
+            id: 'r-ty-3',
+            meal: 'คาเฟ่ / ของว่าง',
+            name: 'Lake Hill Farm / Cafe Lake Toya',
+            jpName: 'レークヒル・ファーム 洞爺湖',
+            specialty: 'เจลาโตนมสดฮอกไกโดและพายอบใหม่ (ถ้าเหมารถตู้แวะได้ง่ายมาก อยู่ห่างทะเลสาบ 10 นาที)',
+            area: 'เส้นทางไป/กลับ Lake Toya (เหมาะสำหรับรถตู้เหมา)',
+            price: '¥500–1,200',
+            groupTip: 'ถ้าไม่ได้เหมารถตู้ แนะนำแวะคาเฟ่ "Hydune" ริมทะเลสาบโทยะแทน เดินถึงได้เลย',
+            mapQuery: 'Lake Hill Farm Toyako レークヒル・ファーム'
+          }
+        ]
+      },
+      hakodate: {
+        transit: {
+          mode: 'JR Hokuto (3 ชม. 40 นาที) + รถราง Hakodate Tram',
+          duration: 'JR 3 ชม. 40 นาที | ในเมืองใช้ Tram 10–15 นาที',
+          fare: 'JR ~¥9,440/คน | Tram 1-Day Pass ¥600',
+          fromQuery: 'JR Sapporo Station',
+          toQuery: 'JR Hakodate Station',
+          travelMode: 'transit',
+          steps: [
+            '1. [Day 4 เย็น] ขึ้น JR Limited Express Hokuto จาก JR Sapporo Station (รอบ 17:30 น. จองที่นั่ง 7 คนล่วงหน้าผ่าน Eki-net) นั่งยาวลงสุดสาย JR Hakodate Station (~21:15 น.)',
+            '2. [Day 5 ในเมือง] ซื้อตั๋ว Hakodate Tram 1-Day Pass (¥600) ที่ศูนย์บริการหน้าสถานี JR Hakodate: ไปป้อมดาวลงป้าย "Goryokaku-Koen-Mae" → ไปโกดังอิฐแดง/เนิน Motomachi ลงป้าย "Jujigai"',
+            '3. จากป้าย Jujigai เดินขึ้นเนิน 8–10 นาทีถึงสถานีกระเช้า Mount Hakodate Ropeway (ควรขึ้นก่อนพระอาทิตย์ตก 30 นาที เพื่อจับจองมุมวิวกลางคืน Top 3 ของญี่ปุ่น)'
+          ],
+          tip: 'กลุ่ม 7 คน+: การไปสนามบินฮาโกดาเตะ (HKD) เรียกแท็กซี่ 2 คันจาก Airbnb ใช้เวลาแค่ 20 นาที (~¥3,000/คัน หาร 7 คนคุ้มกว่าบัสและไม่ต้องแบกกระเป๋า!)'
+        },
+        restaurants: [
+          {
+            id: 'r-hk-1',
+            meal: 'มื้อเช้า (ตลาดเช้า Hakodate)',
+            name: 'Kikuyo Shokudo Main Shop',
+            jpName: 'きくよ食堂 本店 函館朝市',
+            specialty: 'ร้านข้าวหน้าทะเลสดอันดับ 1 ของตลาดเช้าฮาโกดาเตะ หุงข้าวด้วยเตาถ่าน เมนูเด็ด: Tomoe-don (หอยเม่น+โฮตาเตะ+อิคุระ)',
+            area: 'ในตลาดเช้า Hakodate Morning Market (เดิน 2 นาทีจากสถานี JR)',
+            price: '¥2,200–3,800',
+            groupTip: 'มี 2 สาขาใกล้กันมาก (Main Shop และ Branch) กลุ่ม 7 คนเดินไปเช็กคิวสาขาที่ว่างกว่าได้เลย',
+            mapQuery: 'Kikuyo Shokudo Main Hakodate きくよ食堂 本店'
+          },
+          {
+            id: 'r-hk-2',
+            meal: 'มื้อกลางวัน / ของว่าง',
+            name: 'Lucky Pierrot (Bay Area Main)',
+            jpName: 'ラッキーピエロ ベイエリア本店',
+            specialty: 'เบอร์เกอร์ท้องถิ่นที่มีเฉพาะฮาโกดาเตะเท่านั้น! เมนูเด็ด: Chinese Chicken Burger (ไก่ทอดซอสหวาน) และเฟรนช์ฟรายส์ชีส',
+            area: 'ติดโกดังอิฐแดง Kanemori Red Brick Warehouse',
+            price: '¥700–1,200',
+            groupTip: 'สาขา Bay Area คิวยาวมาก — เดินเลยไปสาขา "Marina Suehiro" ริมทะเลห่าง 2 นาที ร้านใหญ่กว่า 3 เท่า วิวอ่าวสวยมาก!',
+            mapQuery: 'Lucky Pierrot Marina Suehiro Hakodate ラッキーピエロ マリーナ末広店'
+          },
+          {
+            id: 'r-hk-3',
+            meal: 'มื้อเย็น (พรีเมียมหอยเม่น)',
+            name: 'Uni Murakami (Hakodate Main)',
+            jpName: 'うに むらかみ 函館本店',
+            specialty: 'ร้านไข่หอยเม่นสดไร้สารส้ม (Additive-free Uni) หวานละลายในปาก ไม่มีรสขมเลย!',
+            area: 'เดิน 3 นาทีจากสถานี JR Hakodate',
+            price: '¥3,800–6,500',
+            groupTip: 'แนะนำจองล่วงหน้าสำหรับกลุ่ม 7 คน หรือเลือกซูชิสายพาน "Gourmet Kaitenzushi Kantaro" ที่โต๊ะใหญ่และราคาดีมาก',
+            mapQuery: 'Uni Murakami Hakodate Main うに むらかみ 函館本店'
+          }
+        ]
+      },
+      shikotsu: {
+        transit: {
+          mode: 'Chuo Bus ตรงจากสนามบิน CTS (หรือ เหมารถตู้ 45 นาที)',
+          duration: '45–55 นาทีจากสนามบิน New Chitose',
+          fare: 'บัส ¥1,050/คน (IC Card) • รถตู้เหมา ~¥25,000/เที่ยว',
+          fromQuery: 'New Chitose Airport',
+          toQuery: 'Lake Shikotsu Onsen',
+          travelMode: 'transit',
+          steps: [
+            '1. [Day -2 จากสนามบิน] เดินไปป้ายรถบัสหมายเลข 28 ชั้น 1 อาคาร Domestic Terminal ขึ้น Hokkaido Chuo Bus สาย Lake Shikotsu (ออกวันละ ~4 รอบ เช็กเวลาก่อน!)',
+            '2. นั่งยาว 55 นาทีลงสุดสาย Lake Shikotsu (支笏湖) เดิน 3–5 นาทีถึงเรียวกังริมน้ำ (Mizu no Uta / Marukoma มี Shuttle รับจากป้าย)',
+            '3. [Day -1 เข้าซัปโปโร] นั่ง Chuo Bus กลับมาลงสถานี JR Chitose (44 นาที) แล้วต่อ JR Rapid Airport เข้าซัปโปโร (30 นาที)'
+          ],
+          tip: 'กลุ่ม 7 คน+ ถ้าไฟลต์ลงแล้วไม่ตรงรอบบัส เหมารถตู้รับจาก CTS เข้า Lake Shikotsu (45 นาที) ประหยัดเวลารอไปได้ 2–3 ชม.!'
+        },
+        restaurants: [
+          {
+            id: 'r-sc-1',
+            meal: 'มื้อกลางวัน (ริมทะเลสาบ)',
+            name: 'Poropinai Shokudo / Meal Shop Shichijo',
+            jpName: '食事処 寿 (支笏湖)',
+            specialty: 'ปลาเทราต์แดงท้องถิ่นแห่งทะเลสาบชิโคสึ (Himemasu / Chippu) ย่างเกลือและซาชิมิ หาทานได้ที่นี่เท่านั้น!',
+            area: 'โซนร้านค้าหน้าทางเดินสะพานแดง Yamasen Bridge',
+            price: '¥1,500–2,800',
+            groupTip: 'ร้านอาหารริมทะเลสาบเปิดเฉพาะกลางวัน (11:00–15:00 น.) มื้อเย็นควรจองรวมอาหารไคเซกิกับเรียวกังเลย',
+            mapQuery: 'Lake Shikotsu Visitor Center Restaurants 支笏湖 食事処'
+          },
+          {
+            id: 'r-sc-2',
+            meal: 'คาเฟ่ / ของว่าง',
+            name: 'Peninsula Cafe (Lake Shikotsu)',
+            jpName: 'ペンネンノルデ / ペニンシュラ 支笏湖',
+            specialty: 'ชูครีมอบกรอบและซอฟต์ครีม+กาแฟอุ่นๆ ชมวิวทะเลสาบชิโคสึ',
+            area: 'ใกล้สะพาน Yamasen Bridge (เดิน 3 นาทีจากป้ายรถบัส)',
+            price: '¥600–1,200',
+            groupTip: 'แวะหลบหนาวจิบกาแฟหลังเดินถ่ายรูปสะพานแดงได้ดีมาก',
+            mapQuery: 'Lake Shikotsu Patisserie Labo 支笏湖'
+          }
+        ]
+      },
+      tomamu: {
+        transit: {
+          mode: 'JR Limited Express Ozora / Tokachi + รถ Shuttle ฟรีของรีสอร์ต',
+          duration: 'Sapporo → Tomamu 1 ชม. 40 นาที | Tomamu → Minami-Chitose 70 นาที',
+          fare: 'JR Sapporo→Tomamu ~¥5,500 | Tomamu→CTS ~¥4,600',
+          fromQuery: 'JR Sapporo Station',
+          toQuery: 'Hoshino Resorts Tomamu',
+          travelMode: 'transit',
+          steps: [
+            '1. จาก JR Sapporo Station ขึ้นขบวน JR Limited Express Ozora หรือ Tokachi (ต้องจองที่นั่งระบุหมายเลขทั้งหมด! — All-reserved train)',
+            '2. ลงสถานี JR Tomamu Station (トマム駅) — เดินออกมาจะมีรถบัส Shuttle Bus ฟรีของ Hoshino Resorts Tomamu จอดรอรับทุกขบวนรถไฟ พาไปส่งถึงล็อบบี้ The Tower / RISONARE (5–10 นาที)',
+            '3. ภายในรีสอร์ตมีรถ Area Shuttle Bus วิ่งวนรับ-ส่งฟรีทุก 15 นาที เชื่อม The Tower ↔ Hotalu Street ↔ Mina-Mina Beach ↔ Ice Village'
+          ],
+          tip: 'วันกลับ อ. 9 มี.ค. ขึ้น Shuttle รอบเช้าลงสถานี Tomamu → JR Ozora ลง Minami-Chitose (70 นาที) → ต่อ JR Rapid Airport 3 นาทีเข้าสนามบิน CTS!'
+        },
+        restaurants: [
+          {
+            id: 'r-tm-1',
+            meal: 'มื้อกลางวัน / เย็น (Hotalu Street)',
+            name: 'Soup Curry GARAKU (Tomamu)',
+            jpName: 'スープカレー GARAKU トマム店',
+            specialty: 'ซุปแกงกะหรี่เจ้าดังจากซัปโปโรมาเปิดในรีสอร์ต! กินร้อนๆ หลังเล่นหิมะหรือก่อนเข้า Ice Village ฟินมาก',
+            area: 'โซน Hotalu Street (นั่ง Area Bus ฟรีในรีสอร์ต)',
+            price: '¥1,600–2,400',
+            groupTip: 'คิวแน่นช่วง 18:00–19:30 น. แนะนำกินมื้อเย็นเร็วตอน 17:15 น. จะได้เดินไปดูพลุ Ice Village 19:30 น. ทันสบายๆ',
+            mapQuery: 'Soup Curry GARAKU Hoshino Resorts Tomamu'
+          },
+          {
+            id: 'r-tm-2',
+            meal: 'มื้อเช้า / บุฟเฟต์เย็น',
+            name: 'Forest Restaurant Nininupuri',
+            jpName: '森のレストラン ニニヌプリ',
+            specialty: 'ห้องอาหารกระจกรอบด้านกลางป่าสนหิมะ! บุฟเฟต์ฮอกไกโดจัดเต็มทั้งเนื้อย่าง ซีฟู้ด และซอฟต์ครีมนมสด Tomamu',
+            area: 'ในรีสอร์ต Hoshino Resorts Tomamu (ทางเดินกระจกอุ่นเชื่อมจาก The Tower)',
+            price: '¥3,000–5,500 (หรือรวมในแพ็กเกจห้องพัก)',
+            groupTip: '★ ห้องอาหารใหญ่มาก (380 ที่นั่ง) เหมาะกับกลุ่ม 7 คน+ ที่สุด ไม่ต้องแยกร้านเลย!',
+            mapQuery: 'Forest Restaurant Nininupuri Tomamu 森のレストラン ニニヌプリ'
+          },
+          {
+            id: 'r-tm-3',
+            meal: 'มื้อกลางวัน / คาเฟ่',
+            name: 'Cafe & Bar Tsukino (Hotalu Street)',
+            jpName: 'cafe&bar つきの トマム',
+            specialty: 'เบอร์เกอร์เนื้อวากิวฮอกไกโด ซุปข้าวโพด และลาเต้นมสดจากฟาร์มของรีสอร์ต',
+            area: 'โซน Hotalu Street',
+            price: '¥1,200–2,200',
+            groupTip: 'นั่งพักอุ่นๆ ริมหน้าต่างชมวิวหิมะได้ทั้งกลุ่ม',
+            mapQuery: 'Hotalu Street Hoshino Resorts Tomamu ホタルストリート'
+          }
+        ]
+      },
+      'jozankei-kitahiroshima': {
+        transit: {
+          mode: 'บัส Kappa Liner / สาย 7–8 (หรือ เหมารถตู้จาก Airbnb ซัปโปโร)',
+          duration: '60 นาที (ไปโจซังเค) | JR 17 นาที (ไป Es Con Field)',
+          fare: 'Kappa Liner ¥1,200/เที่ยว (ต้องจอง) • รถตู้หาร 7 คนสบายสุด',
+          fromQuery: 'Sapporo Station',
+          toQuery: 'Jozankei Onsen',
+          travelMode: 'transit',
+          steps: [
+            '1. [ไป Jozankei Onsen] ขึ้นรถบัสด่วน Kappa Liner จากป้ายหน้า JR Sapporo Station (ต้องจองล่วงหน้าผ่านเว็บ จุดขึ้นรถชั่วคราวฝั่งเหนือ/Odori) ใช้เวลา 60 นาที ลงป้าย Jozankei Yu-no-machi',
+            '2. [วิธีสบายสุดสำหรับ 7 คน+] เหมารถตู้รับหน้า Airbnb ซัปโปโร 09:00 น. → สะพานแดง Futami → แช่ออนเซ็น Day-use (Hoheikyo หรือ Jozankei View Hotel) → บ่ายแวะศาลเจ้าฮอกไกโด + Sapporo Beer Museum',
+            '3. [แวะ Es Con Field] นั่ง JR Rapid Airport จาก Sapporo 17 นาที ลงสถานี JR Kitahiroshima Station → ต่อ Shuttle Bus 5 นาที (¥200) ถึงสนามเบสบอลสุดล้ำ Es Con Field Hokkaido'
+          ],
+          tip: 'หากจะแช่ออนเซ็นกลางแจ้งหิมะตกสวยสุดในโจซังเค แนะนำ "Hoheikyo Onsen" (豊平峡温泉) ซึ่งมีร้านแกงกะหรี่อินเดีย+นานอบสดที่ดังระดับประเทศอยู่ในบ่อออนเซ็นด้วย!'
+        },
+        restaurants: [
+          {
+            id: 'r-jk-1',
+            meal: 'มื้อกลางวัน (Jozankei — ห้ามพลาด!)',
+            name: 'ONSEN Shokudo (Hoheikyo Onsen)',
+            jpName: '豊平峡温泉 インドカレー',
+            specialty: 'แกงกะหรี่อินเดียต้นตำรับกับแป้งนานอบเตาถ่านชิ้นยักษ์ในโรงออนเซ็น Hoheikyo — อร่อยระดับตำนานจนคนญี่ปุ่นขับรถมากินโดยเฉพาะ!',
+            area: 'ใน Hoheikyo Onsen (ห่างใจกลางโจซังเค 5 นาทีโดยรถ/บัส)',
+            price: '¥1,100–1,600',
+            groupTip: 'พื้นที่นั่งแบบเสื่อทาทามิกว้างมาก รับกลุ่ม 7 คน+ ได้สบาย แช่ออนเซ็นกลางหิมะเสร็จมากินฟินสุดๆ',
+            mapQuery: 'Hoheikyo Onsen Jozankei 豊平峡温泉'
+          },
+          {
+            id: 'r-jk-2',
+            meal: 'ของหวาน / คาเฟ่ (Jozankei)',
+            name: 'J・glacée (Jozankei Apple Pie)',
+            jpName: 'J・glacée ジェイ・グラッセ 定山渓',
+            specialty: 'พายแอปเปิลอบสดร้อนๆ และซอฟต์ครีมของโรงแรม Nukumorino-Yado Furukawa ใจกลางโจซังเค',
+            area: 'ถนนหลัก Jozankei Onsen (เดิน 2 นาทีจากป้ายรถบัส)',
+            price: '¥500–1,000',
+            groupTip: 'ซื้อกินคู่กับซาลาเปาออนเซ็นร้าน Daikokuya ใกล้ๆ กันได้เลย',
+            mapQuery: 'J glacee Jozankei J・glacée 定山渓'
+          },
+          {
+            id: 'r-jk-3',
+            meal: 'มื้อเย็นปิดทริปซัปโปโร (กลุ่ม 7 คน+)',
+            name: 'Seafood Buffet Nanda (Susukino)',
+            jpName: '海鮮バイキング 難陀 すすきの',
+            specialty: 'บุฟเฟต์ปูยักษ์ 3 ชนิด (ทาราบะ, ซูไว, ปูขน) + หอยเชลล์ ซูชิ และเนื้อย่างไม่อั้น!',
+            area: 'ตึก Cyber City ชั้น B2F ย่าน Susukino (เดิน 3 นาทีจากสถานี Susukino)',
+            price: '¥7,500–9,500 (70–90 นาที)',
+            groupTip: '★ สวรรค์ของกลุ่ม 7 คน+! ต้องจองโต๊ะล่วงหน้าออนไลน์ (เต็มทุกวัน) คุ้มมากสำหรับมื้อฉลองปิดทริปในซัปโปโร',
+            mapQuery: 'Seafood Buffet Nanda Susukino 海鮮バイキング 難陀'
+          }
+        ]
+      },
+      niseko: {
+        transit: {
+          mode: 'รถตู้เหมา / บัสตรงจากสนามบิน CTS + JR สายภูเขา Kutchan → Sapporo',
+          duration: 'CTS → Niseko 2.5 ชม. | JR Kutchan → Sapporo 2 ชม. 15 นาที',
+          fare: 'บัส ~¥5,500/คน (รถตู้หาร 7 คนคุ้มกว่า!) • JR ขากลับ ~¥2,500',
+          fromQuery: 'New Chitose Airport',
+          toQuery: 'Niseko Hirafu Hokkaido',
+          travelMode: 'transit',
+          steps: [
+            '1. [ขาไปจากสนามบิน CTS] กลุ่ม 7 คน+ แนะนำจองรถตู้เหมา (HiAce) รับตรงจาก Arrival Hall สนามบิน CTS ส่งถึงหน้า Chalet Airbnb ย่าน Hirafu / Kutchan (~2 ชม. 30 นาที)',
+            '2. [เที่ยวในนิเซโกะ] ใช้รถบัส Niseko United Shuttle หรือแท็กซี่แวะฟาร์ม Milk Kobo และออนเซ็นโซน Annupuri / Hirafu',
+            '3. [ขากลับเข้าซัปโปโร พฤ. 4] นั่งแท็กซี่ไปสถานี JR Kutchan (15 นาที) → ขึ้นรถไฟ JR Hakodate Line สายภูเขาชมวิวหิมะลงสถานี Otaru → ต่อ Rapid Airport เข้า Sapporo (~2 ชม. 15 นาที)'
+          ],
+          tip: 'ต้นเดือน มี.ค. นิเซโกะยังเป็น High Season ร้านอาหารเย็นใน Hirafu เต็มทุกวัน ต้องจองโต๊ะล่วงหน้าอย่างน้อย 2–4 สัปดาห์!'
+        },
+        restaurants: [
+          {
+            id: 'r-ns-1',
+            meal: 'ของหวาน / คาเฟ่ (ห้ามพลาด!)',
+            name: 'Niseko Takahashi Dairy Farm — Milk Kobo',
+            jpName: 'ニセコ高橋牧場 ミルク工房',
+            specialty: 'ชูครีมแป้งกรอบไส้ครีมนมสด ชีสทาร์ต และซอฟต์ครีมที่อร่อยที่สุดในนิเซโกะ พร้อมฉากหลังภูเขาไฟโยเทย์เต็มตา!',
+            area: 'ห่าง Hirafu 10 นาทีโดยรถ (มีร้านพิซซ่า Mandriano ในฟาร์มด้วย)',
+            price: '¥400–2,000',
+            groupTip: 'ร้านพิซซ่า Mandriano ในบริเวณฟาร์มมีโต๊ะกว้างและวิวภูเขาไฟโยเทย์ เหมาะกินมื้อกลางวันทั้งกลุ่ม 7 คนมาก!',
+            mapQuery: 'Niseko Takahashi Dairy Farm Milk Kobo ニセコ高橋牧場 ミルク工房'
+          },
+          {
+            id: 'r-ns-2',
+            meal: 'มื้อเย็น (อิซากายะดังใน Hirafu)',
+            name: 'Bang Bang Niseko',
+            jpName: '炭火焼 バンバン ニセコ',
+            specialty: 'อิซากายะปิ้งย่างเตาถ่าน (ยากิโทริ ซีฟู้ดฮอกไกโด หม้อไฟ) บรรยากาศสนุกสนานยอดฮิตใน Hirafu',
+            area: 'ใจกลาง Niseko Hirafu Village',
+            price: '¥4,500–6,500',
+            groupTip: '★ ต้องจองล่วงหน้าเท่านั้นสำหรับ 7 คน+! หรือซื้อเนื้อวากิว+ของสดจากซูเปอร์ Lucky / MaxValu ที่ Kutchan มาทำสุกี้ยากี้ในบ้าน Chalet จะสนุกและประหยัดกว่ามาก',
+            mapQuery: 'Bang Bang Niseko Hirafu 炭火焼 バンバン'
+          },
+          {
+            id: 'r-ns-3',
+            meal: 'มื้อกลางวัน (ซุปแกงกะหรี่)',
+            name: 'Soup Curry Tsubara Tsubara',
+            jpName: 'スープカリー つばらつばら ニセコ',
+            specialty: 'ร้านซุปแกงกะหรี่โฮมเมดขวัญใจคนท้องถิ่นนิเซโกะ ราคาน่ารักกว่าย่าน Hirafu',
+            area: 'ระหว่าง Hirafu และตัวเมือง Kutchan',
+            price: '¥1,400–2,000',
+            groupTip: 'เปิดเฉพาะมื้อกลางวัน แนะนำไปก่อนเที่ยงเพราะของหมดเร็ว',
+            mapQuery: 'Soup Curry Tsubara Tsubara Niseko つばらつばら'
+          }
+        ]
+      }
+    };
+
     const BASE_BUDGET_ITEMS = [
       { id: 'flight', label: 'ตั๋วเครื่องบินไป–กลับ กทม. (DMK ↔ CTS: AirAsia X รวมกระเป๋า)', amount: 91000, color: 'bg-navy-900' },
       { id: 'hotel', label: 'โรงแรม Toyoko Inn 3 คืน (หาร 2 คน/ห้อง)', amount: 16500, color: 'bg-ice-600' },
@@ -1310,7 +2728,11 @@
       groupSize: 7,
       exchangeRate: 0.23,
       checkedEvents: {},
-      checkedPreTrip: {}
+      checkedPreTrip: {},
+      showTransitDetails: true,
+      showRestaurants: true,
+      expandedEvents: {},
+      pickedRestaurants: {}
     };
 
     function loadState() {
@@ -1336,6 +2758,14 @@
     // =========================================================================
     // 3. HELPER FUNCTIONS
     // =========================================================================
+
+    function buildMapsUrl(query) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+
+    function buildDirectionsUrl(origin, destination, mode = 'transit') {
+      return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=${encodeURIComponent(mode)}`;
+    }
 
     function getSelectedScenario() {
       return SCENARIOS.find(s => s.id === state.selectedScenarioId) || null;
@@ -1376,9 +2806,10 @@
 
     function getMergedDays() {
       const scenario = getSelectedScenario();
-      if (!scenario) return BASE_ITINERARY.map(d => ({ ...d, events: [...d.events] }));
+      if (!scenario) return BASE_ITINERARY.map(d => ({ ...d, events: [...d.events], restaurants: d.restaurants ? [...d.restaurants] : [] }));
 
       const effectiveTiming = getEffectiveTiming(scenario);
+      const guide = SCENARIO_GUIDES[scenario.id] || null;
 
       // Clone base itinerary and cleanly adapt Day 4 evening if extending AFTER March 7
       const adaptedBase = BASE_ITINERARY.map(d => {
@@ -1388,21 +2819,24 @@
           return {
             ...d,
             title: `Otaru & แยกกลุ่มไป ${scenario.shortName}`,
-            events: [...daytimeEvents, ...extEveningEvents]
+            events: [...daytimeEvents, ...extEveningEvents],
+            restaurants: d.restaurants ? [...d.restaurants] : []
           };
         }
-        return { ...d, events: [...d.events] };
+        return { ...d, events: [...d.events], restaurants: d.restaurants ? [...d.restaurants] : [] };
       });
 
       const rawExtDays = (effectiveTiming === 'before' && scenario.beforeDays)
         ? scenario.beforeDays
         : scenario.days;
 
-      const extDays = rawExtDays.map(d => ({
+      const extDays = rawExtDays.map((d, idx) => ({
         ...d,
         id: `${scenario.id}-${effectiveTiming}-${d.dayLabel.replace(/\s+/g, '')}`,
         type: 'extension',
-        timing: effectiveTiming
+        timing: effectiveTiming,
+        scenarioTransit: (idx === 0 && guide && guide.transit) ? guide.transit : null,
+        restaurants: (idx === 0 && guide && guide.restaurants) ? guide.restaurants : []
       }));
 
       if (effectiveTiming === 'before') {
@@ -1410,6 +2844,112 @@
       } else {
         return [...adaptedBase, ...extDays];
       }
+    }
+
+    function renderTransitCardHtml(transit, compactLabel = 'วิธีเดินทางแบบจับมือเดิน') {
+      const dirUrl = (transit.fromQuery && transit.toQuery)
+        ? buildDirectionsUrl(transit.fromQuery, transit.toQuery, transit.travelMode || 'transit')
+        : null;
+      return `
+        <div class="mt-2.5 rounded-xl bg-sky-50/80 border border-sky-200/90 p-3 sm:p-3.5 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-flex items-center gap-1 font-bold text-sky-900 bg-sky-100 px-2 py-0.5 rounded-md">
+                <i data-lucide="footprints" class="w-3.5 h-3.5 text-sky-700"></i>
+                ${compactLabel}
+              </span>
+              <span class="font-semibold text-navy-900">${transit.mode}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${transit.duration ? `<span class="px-2 py-0.5 rounded-md bg-white border border-sky-200 text-slate-700 font-medium">⏱ ${transit.duration}</span>` : ''}
+              ${transit.fare ? `<span class="px-2 py-0.5 rounded-md bg-white border border-sky-200 text-emerald-800 font-semibold">💴 ${transit.fare}</span>` : ''}
+            </div>
+          </div>
+          <ol class="space-y-1 text-slate-700 leading-relaxed pl-0.5">
+            ${transit.steps.map(step => `<li>${step}</li>`).join('')}
+          </ol>
+          ${transit.tip ? `
+            <div class="rounded-lg bg-amber-50/90 border border-amber-200/80 px-2.5 py-1.5 text-amber-950 leading-relaxed">
+              <strong>💡 ทริค:</strong> ${transit.tip}
+            </div>
+          ` : ''}
+          ${dirUrl ? `
+            <div class="pt-1 flex flex-wrap items-center gap-2">
+              <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold transition shadow-sm">
+                <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                <span>เปิดนำทางเส้นทางนี้ใน Google Maps</span>
+                <i data-lucide="external-link" class="w-3 h-3 opacity-80"></i>
+              </a>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderRestaurantSectionHtml(restaurants, dayTitle) {
+      if (!restaurants || restaurants.length === 0) return '';
+      return `
+        <div class="border-t border-amber-200/80 bg-gradient-to-b from-amber-50/50 to-white px-4 sm:px-5 py-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <i data-lucide="utensils" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h4 class="font-bold text-navy-900 text-sm sm:text-base">ร้านอาหารแนะนำให้เลือก (${restaurants.length} ร้าน)</h4>
+                <p class="text-[11px] sm:text-xs text-slate-500">กด "เปิด Google Maps" เพื่อดูพิกัด/รีวิว/เวลาเปิด-ปิด หรือกด "ปักหมุด" เพื่อเก็บไว้แชร์ให้เพื่อน</p>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${restaurants.map(r => {
+              const isPicked = !!state.pickedRestaurants[r.id];
+              const mapsUrl = buildMapsUrl(r.mapQuery);
+              return `
+                <div class="rounded-xl border ${isPicked ? 'border-emerald-400 bg-emerald-50/40 ring-1 ring-emerald-200' : 'border-slate-200/90 bg-white'} p-3.5 flex flex-col justify-between gap-2.5 shadow-sm transition">
+                  <div class="space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900">
+                        ${r.meal}
+                      </span>
+                      <span class="text-xs font-display font-bold text-slate-700 shrink-0">${r.price}</span>
+                    </div>
+                    <div>
+                      <h5 class="font-bold text-navy-900 text-sm leading-snug">${r.name}</h5>
+                      <p class="text-[11px] text-slate-500 font-medium">${r.jpName}</p>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed">${r.specialty}</p>
+                    <div class="text-[11px] text-slate-500 flex items-start gap-1">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5"></i>
+                      <span>${r.area}</span>
+                    </div>
+                    ${r.groupTip ? `
+                      <div class="text-[11px] text-emerald-900 bg-emerald-50/80 border border-emerald-200/70 rounded-lg px-2.5 py-1.5 leading-relaxed">
+                        <strong>👥 กลุ่ม 7 คน+:</strong> ${r.groupTip}
+                      </div>
+                    ` : ''}
+                  </div>
+                  <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                    <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+                      <i data-lucide="map" class="w-3.5 h-3.5 text-ice-300"></i>
+                      <span>เปิดใน Google Maps</span>
+                      <i data-lucide="external-link" class="w-3 h-3 opacity-80"></i>
+                    </a>
+                    <button onclick="togglePickRestaurant('${r.id}', '${r.name.replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                      isPicked
+                        ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                    }">
+                      <i data-lucide="${isPicked ? 'check' : 'bookmark'}" class="w-3.5 h-3.5"></i>
+                      <span>${isPicked ? 'เลือกแล้ว' : 'ปักหมุด'}</span>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
     }
 
     // =========================================================================
@@ -1469,6 +3009,29 @@
       const mergedDays = getMergedDays();
       const scenario = getSelectedScenario();
       const effectiveTiming = getEffectiveTiming(scenario);
+
+      // Update Transit & Restaurant Controls
+      const transitBtn = document.getElementById('toggle-transit-btn');
+      if (transitBtn) {
+        transitBtn.className = state.showTransitDetails
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border bg-sky-600 text-white border-sky-600 shadow-sm'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border bg-white text-slate-600 border-slate-200 hover:border-sky-300';
+        transitBtn.innerHTML = `<i data-lucide="footprints" class="w-4 h-4"></i><span>วิธีเดินทางแบบจับมือเดิน: ${state.showTransitDetails ? 'เปิดอยู่' : 'ซ่อนไว้'}</span>`;
+      }
+
+      const restBtn = document.getElementById('toggle-restaurants-btn');
+      if (restBtn) {
+        restBtn.className = state.showRestaurants
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border bg-amber-500 text-white border-amber-500 shadow-sm'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border bg-white text-slate-600 border-slate-200 hover:border-amber-300';
+        restBtn.innerHTML = `<i data-lucide="utensils" class="w-4 h-4"></i><span>ร้านอาหารแต่ละวัน (Google Maps): ${state.showRestaurants ? 'เปิดอยู่' : 'ซ่อนไว้'}</span>`;
+      }
+
+      const pickedCount = Object.values(state.pickedRestaurants || {}).filter(Boolean).length;
+      const pickedBadge = document.getElementById('picked-restaurants-badge');
+      if (pickedBadge) {
+        pickedBadge.innerHTML = `<i data-lucide="bookmark" class="w-3.5 h-3.5 text-amber-600"></i><span>ปักหมุดร้านแล้ว ${pickedCount} ร้าน</span>`;
+      }
 
       // Extension Banner
       const extBanner = document.getElementById('itinerary-ext-banner');
@@ -1541,6 +3104,7 @@
 
       container.innerHTML = daysToShow.map(day => {
         const isExt = day.type === 'extension';
+        const showScenarioTransit = isExt && day.scenarioTransit && state.showTransitDetails;
         return `
           <div class="bg-white rounded-2xl border ${isExt ? 'border-ice-300 ring-1 ring-ice-100' : 'border-slate-200/80'} overflow-hidden shadow-sm">
             <div class="px-5 py-4 ${isExt ? 'bg-gradient-to-r from-ice-50 to-white border-b border-ice-100' : 'bg-slate-50/80 border-b border-slate-100'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1555,34 +3119,101 @@
               </div>
               ${isExt ? '<span class="self-start sm:self-auto inline-flex items-center gap-1 text-xs font-bold text-ice-800 bg-ice-100 px-2.5 py-1 rounded-lg"><i data-lucide="sparkles" class="w-3 h-3"></i>แผนเที่ยวต่อ (+2 วัน)</span>' : ''}
             </div>
+
+            ${showScenarioTransit ? `
+              <div class="px-4 sm:px-5 pt-3">
+                ${renderTransitCardHtml(day.scenarioTransit, 'วิธีเดินทางหลักของเมืองนี้ (จับมือเดิน)')}
+              </div>
+            ` : ''}
+
             <div class="p-4 sm:p-5 divide-y divide-slate-100">
               ${day.events.map(ev => {
                 const checked = !!state.checkedEvents[ev.id];
                 const isTransition = !!ev.isExtensionTransition;
+                const hasTransit = !!ev.transit;
+                const isTransitOpen = hasTransit && (state.showTransitDetails || !!state.expandedEvents[ev.id]);
+
                 return `
-                  <label class="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0 cursor-pointer group ${isTransition ? 'bg-ice-50/60 -mx-4 px-4 sm:-mx-5 sm:px-5 rounded-lg' : ''}">
-                    <input
-                      type="checkbox"
-                      ${checked ? 'checked' : ''}
-                      onchange="toggleEventCheck('${ev.id}')"
-                      class="mt-1 w-4 h-4 rounded border-slate-300 text-ice-600 focus:ring-ice-500 cursor-pointer shrink-0"
-                    />
-                    <span class="w-14 sm:w-16 shrink-0 font-display font-bold text-xs sm:text-sm ${checked ? 'text-slate-400 line-through' : (isTransition ? 'text-navy-900' : 'text-ice-700')} pt-0.5">
-                      ${ev.time}
-                    </span>
-                    <div class="flex-1 flex items-start gap-2">
-                      <i data-lucide="${ev.icon || 'circle'}" class="w-4 h-4 mt-0.5 shrink-0 ${checked ? 'text-slate-300' : (isTransition ? 'text-ice-600' : 'text-slate-400 group-hover:text-ice-600')} transition"></i>
-                      <span class="text-sm ${checked ? 'text-slate-400 line-through' : (isTransition ? 'text-navy-900 font-medium' : 'text-slate-700 group-hover:text-navy-900')} leading-relaxed transition">
-                        ${isTransition ? '<span class="inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-ice-200 text-ice-900 mr-1.5 align-middle">ต่อทริป</span>' : ''}${ev.text}
-                      </span>
+                  <div class="py-3 first:pt-0 last:pb-0 ${isTransition ? 'bg-ice-50/60 -mx-4 px-4 sm:-mx-5 sm:px-5 rounded-lg' : ''}">
+                    <div class="flex items-start gap-3">
+                      <input
+                        id="chk-${ev.id}"
+                        type="checkbox"
+                        ${checked ? 'checked' : ''}
+                        onchange="toggleEventCheck('${ev.id}')"
+                        class="mt-1 w-4 h-4 rounded border-slate-300 text-ice-600 focus:ring-ice-500 cursor-pointer shrink-0"
+                      />
+                      <label for="chk-${ev.id}" class="w-14 sm:w-16 shrink-0 font-display font-bold text-xs sm:text-sm ${checked ? 'text-slate-400 line-through' : (isTransition ? 'text-navy-900' : 'text-ice-700')} pt-0.5 cursor-pointer">
+                        ${ev.time}
+                      </label>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                          <label for="chk-${ev.id}" class="flex-1 flex items-start gap-2 cursor-pointer group min-w-[200px]">
+                            <i data-lucide="${ev.icon || 'circle'}" class="w-4 h-4 mt-0.5 shrink-0 ${checked ? 'text-slate-300' : (isTransition ? 'text-ice-600' : 'text-slate-400 group-hover:text-ice-600')} transition"></i>
+                            <span class="text-sm ${checked ? 'text-slate-400 line-through' : (isTransition ? 'text-navy-900 font-medium' : 'text-slate-700 group-hover:text-navy-900')} leading-relaxed transition">
+                              ${isTransition ? '<span class="inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-ice-200 text-ice-900 mr-1.5 align-middle">ต่อทริป</span>' : ''}${ev.text}
+                            </span>
+                          </label>
+                          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                            ${hasTransit && !state.showTransitDetails ? `
+                              <button onclick="toggleEventTransit('${ev.id}')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                                isTransitOpen
+                                  ? 'bg-sky-100 text-sky-900 border-sky-300'
+                                  : 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100'
+                              }">
+                                <i data-lucide="footprints" class="w-3 h-3"></i>
+                                <span>${isTransitOpen ? 'ซ่อนวิธีเดิน' : 'วิธีเดิน'}</span>
+                              </button>
+                            ` : ''}
+                            ${ev.mapQuery ? `
+                              <a href="${buildMapsUrl(ev.mapQuery)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-ice-100 text-slate-700 hover:text-ice-900 border border-slate-200 hover:border-ice-300 text-[11px] font-semibold transition" title="เปิดพิกัดใน Google Maps">
+                                <i data-lucide="map-pin" class="w-3 h-3 text-rose-500"></i>
+                                <span>Maps</span>
+                              </a>
+                            ` : ''}
+                          </div>
+                        </div>
+                        ${isTransitOpen ? renderTransitCardHtml(ev.transit) : ''}
+                      </div>
                     </div>
-                  </label>
+                  </div>
                 `;
               }).join('')}
             </div>
+
+            ${state.showRestaurants && day.restaurants && day.restaurants.length > 0 ? renderRestaurantSectionHtml(day.restaurants, day.dayLabel) : ''}
           </div>
         `;
       }).join('');
+    }
+
+    function toggleShowTransitDetails() {
+      state.showTransitDetails = !state.showTransitDetails;
+      saveState();
+      renderItinerary();
+      lucide.createIcons();
+    }
+
+    function toggleShowRestaurants() {
+      state.showRestaurants = !state.showRestaurants;
+      saveState();
+      renderItinerary();
+      lucide.createIcons();
+    }
+
+    function toggleEventTransit(eventId) {
+      state.expandedEvents[eventId] = !state.expandedEvents[eventId];
+      saveState();
+      renderItinerary();
+      lucide.createIcons();
+    }
+
+    function togglePickRestaurant(restId, restName) {
+      state.pickedRestaurants[restId] = !state.pickedRestaurants[restId];
+      saveState();
+      renderItinerary();
+      lucide.createIcons();
+      showToast(state.pickedRestaurants[restId] ? `ปักหมุดร้าน "${restName}" แล้ว!` : `ยกเลิกปักหมุดร้าน "${restName}"`);
     }
 
     function setDayFilter(dayId) {
@@ -1816,6 +3447,37 @@
         </div>
       ` : '';
 
+      const guide = SCENARIO_GUIDES[s.id] || null;
+      const modalTransitHtml = (guide && guide.transit) ? renderTransitCardHtml(guide.transit, 'วิธีเดินทางแบบจับมือเดิน') : '';
+      const modalRestaurantsHtml = (guide && guide.restaurants && guide.restaurants.length > 0) ? `
+        <div class="space-y-2.5">
+          <h4 class="font-bold text-navy-900 text-base flex items-center gap-2">
+            <i data-lucide="utensils" class="w-4 h-4 text-amber-600"></i> ร้านอาหารแนะนำ (กดเปิด Google Maps)
+          </h4>
+          <div class="space-y-2.5">
+            ${guide.restaurants.map(r => `
+              <div class="rounded-xl border border-amber-200/80 bg-amber-50/40 p-3.5 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 mb-1">${r.meal}</span>
+                    <div class="font-bold text-navy-900 text-sm">${r.name} <span class="font-normal text-xs text-slate-500">(${r.jpName})</span></div>
+                  </div>
+                  <span class="text-xs font-display font-bold text-slate-700 shrink-0">${r.price}</span>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed">${r.specialty}</p>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span class="text-[11px] text-slate-500">📍 ${r.area}</span>
+                  <a href="${buildMapsUrl(r.mapQuery)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+                    <i data-lucide="map" class="w-3 h-3 text-ice-300"></i>
+                    <span>เปิด Google Maps</span>
+                  </a>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
       document.getElementById('modal-body').innerHTML = `
         <!-- Airbnb & Group 7+ Box -->
         <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-2">
@@ -1828,12 +3490,13 @@
           </div>
         </div>
 
-        <!-- Train Detail -->
+        <!-- Train Detail & Hand-holding Guide -->
         <div class="rounded-2xl bg-ice-50 border border-ice-200/80 p-4 space-y-1.5">
           <div class="text-xs font-bold text-ice-900 flex items-center gap-1.5">
             <i data-lucide="train-front" class="w-4 h-4 text-ice-600"></i> เส้นทางรถไฟและการเดินทาง
           </div>
           <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${s.trainDetail}</p>
+          ${modalTransitHtml}
         </div>
 
         <!-- Step-by-Step -->
@@ -1859,6 +3522,9 @@
             </div>
           `).join('')}
         </div>
+
+        <!-- Curated Restaurants -->
+        ${modalRestaurantsHtml}
 
         <!-- JR Advice -->
         <div class="rounded-2xl bg-amber-50 border border-amber-200/80 p-4 space-y-1">
@@ -2081,7 +3747,18 @@
         text += `📅 ${day.dayLabel} (${day.date}) — ${day.title}\n`;
         day.events.forEach(ev => {
           text += `  • ${ev.time} : ${ev.text}\n`;
+          if (ev.transit) {
+            text += `      ↳ เดินทาง: ${ev.transit.mode} (${ev.transit.duration}, ${ev.transit.fare})\n`;
+          }
         });
+        if (day.restaurants && day.restaurants.length > 0) {
+          const picked = day.restaurants.filter(r => state.pickedRestaurants && state.pickedRestaurants[r.id]);
+          const listToExport = picked.length > 0 ? picked : day.restaurants.slice(0, 3);
+          text += `  🍽️ ${picked.length > 0 ? 'ร้านอาหารที่ปักหมุดไว้' : 'ร้านอาหารแนะนำ'}:\n`;
+          listToExport.forEach(r => {
+            text += `      - [${r.meal}] ${r.name} (${r.price}) : ${buildMapsUrl(r.mapQuery)}\n`;
+          });
+        }
         text += `\n`;
       });
 
